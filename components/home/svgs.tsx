@@ -123,17 +123,11 @@ export function NpmIcon({ className, ...props }: SVGProps<SVGSVGElement>) {
   );
 }
 
-export function TracemarkIcon({ className, ...props }: SVGProps<SVGSVGElement>) {
+/** The Tracemark mark's artwork alone: a cursor drawing a red stroke on a white tile. Drawn in the
+ * viewBox `1.25 1.1 37.5 37.5`, so it can be placed inside another SVG at any size. */
+export function TracemarkIconArt() {
   return (
-    <svg
-      viewBox="1.25 1.1 37.5 37.5"
-      xmlns="http://www.w3.org/2000/svg"
-      fill="none"
-      aria-hidden="true"
-      focusable="false"
-      className={cn("size-3 shrink-0", className)}
-      {...props}
-    >
+    <>
       <path
         d="M9 2.5 C 18 1.5, 26 2, 31 2.8 C 35.5 3.5, 37.5 6, 37.6 10 C 38 18, 37.8 25, 37.2 30.5 C 36.8 35, 34.5 37.3, 30 37.5 C 22 38, 15 37.8, 9.5 37.2 C 5 36.8, 2.6 34.6, 2.5 30 C 2 22, 2.2 15, 2.7 9 C 3 5, 5 3, 9 2.5 Z"
         fill="#FFFFFF"
@@ -157,6 +151,25 @@ export function TracemarkIcon({ className, ...props }: SVGProps<SVGSVGElement>) 
           strokeLinejoin="round"
         />
       </g>
+    </>
+  );
+}
+
+export function TracemarkIcon({
+  className,
+  ...props
+}: SVGProps<SVGSVGElement>) {
+  return (
+    <svg
+      viewBox="1.25 1.1 37.5 37.5"
+      xmlns="http://www.w3.org/2000/svg"
+      fill="none"
+      aria-hidden="true"
+      focusable="false"
+      className={cn("size-3 shrink-0", className)}
+      {...props}
+    >
+      <TracemarkIconArt />
     </svg>
   );
 }

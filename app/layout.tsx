@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Newsreader } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import { ReactNode } from "react";
-import { LinksSection } from "@/components/home/links-section";
-import Navbar from "@/components/navbar";
+import { SmoothScroll } from "@/components/smooth-scroll";
 import { ThemeProvider } from "@/components/theme-provider";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AudioProvider } from "@/context/AudioProvider";
@@ -19,15 +18,6 @@ const geistSans = Geist({
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
-});
-
-// headings in long-form posts: a serif so they read apart from the Geist body text. Newsreader's
-// optical-size axis gives large headings a display cut and smaller ones a sturdier reading cut
-const newsreader = Newsreader({
-  variable: "--font-newsreader",
-  subsets: ["latin"],
-  axes: ["opsz"],
-  style: ["normal", "italic"],
 });
 
 export const metadata: Metadata = {
@@ -92,12 +82,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={cn(
-        "font-sans",
-        geistSans.variable,
-        geistMono.variable,
-        newsreader.variable
-      )}
+      className={cn("font-sans", geistSans.variable, geistMono.variable)}
     >
       <body className="bg-background flex min-h-screen w-full flex-col font-sans antialiased selection:bg-(--selection)">
         <AudioProvider>
@@ -107,13 +92,11 @@ export default function RootLayout({
             disableTransitionOnChange
           >
             <TooltipProvider>
-              <Navbar />
-              <main className="w-full flex-1 px-6">{children}</main>
-              {/* the same social links at the foot of every page */}
-              <footer className="mt-24 px-6 pb-10 lg:px-[calc(5vw+1.5rem)]">
-                <LinksSection />
-              </footer>
+              {/* each section's own layout lays the page out: (site) for the pages with the
+                  sidebar, (case-study) for reading a case study */}
+              {children}
             </TooltipProvider>
+            <SmoothScroll />
             <Analytics />
           </ThemeProvider>
         </AudioProvider>

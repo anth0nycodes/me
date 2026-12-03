@@ -18,6 +18,19 @@
   --focus-ring: #6a76e3;
   /* hairline under page headings and above the home footer */
   --separator: #ebebeb;
+  /* the page frame (lg up): a centered sheet, ruled down its edges and along its columns. From the
+     sheet's left edge: --rail-l of margin, the nav (--rail-nav wide), a gap (--rail-gap) to give the
+     content room, then the content, ending --rail-r short of the right edge. --rail-w is where the
+     content starts. The rules sit on those lines */
+  --sheet-max: 96rem;
+  --rail-l: 2.5rem;
+  --rail-nav: 14.5rem;
+  --rail-gap: 3rem;
+  --rail-w: calc(var(--rail-l) + var(--rail-nav) + var(--rail-gap));
+  --rail-r: 2.5rem;
+  --rule: rgb(0 0 0 / 0.06);
+  /* the strip outside the sheet, a shade off the page so the sheet reads as a sheet */
+  --field: oklch(0.975 0 0);
   /* one colour per route, shared by the home nav links */
   --route-projects: #6a76e3;
   --route-craft: #e0457b;
@@ -75,6 +88,8 @@
   /* tinted rather than white so it stays visible on the light craft surfaces (bg-foreground) */
   --selection: #8b95f066;
   --separator: #222222;
+  --rule: rgb(255 255 255 / 0.07);
+  --field: oklch(0.145 0 0);
   --background: oklch(0.1684 0 0); /* #0f0f0f */
   --foreground: oklch(0.985 0 0);
   --card: oklch(0.205 0 0);
@@ -146,7 +161,6 @@
   --font-serif: "Times New Roman", Times, serif;
   --font-mono: var(--font-geist-mono);
   --font-minecraft: var(--font-minecraft);
-  --font-heading: var(--font-newsreader);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -191,12 +205,15 @@
   }
 }
 
+/* view transitions. The root snapshot never animates on its own: a page change swaps it at once,
+   and only the parts named below move. The theme toggle is the exception, wiping the new theme down
+   over the old (components/theme-toggler.tsx marks its transition with data-theme-transition) */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
 }
 
-::view-transition-new(root) {
+html[data-theme-transition]::view-transition-new(root) {
   animation: wipe-down 650ms cubic-bezier(0.88, 0.1, 0.17, 0.99) both;
 }
 
@@ -209,9 +226,77 @@
   }
 }
 
+/* clicks during a transition reach the live page instead of the overlay */
+::view-transition {
+  pointer-events: none;
+}
+
+/* page changes (components/page-transition.tsx): the old page lifts away fast, so it's gone by the
+   time the new one has risen into place with its own entrance (.enter below) */
+::view-transition-old(.page-exit) {
+  animation: page-exit 160ms cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+}
+
+@keyframes page-exit {
+  to {
+    opacity: 0;
+    translate: 0 -0.375rem;
+  }
+}
+
+/* the sidebar holds still between Work and About, above the content changing beside it */
+::view-transition-group(.page-exit) {
+  z-index: 1;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  ::view-transition-new(root) {
+  html[data-theme-transition]::view-transition-new(root) {
     animation: none !important;
+  }
+  ::view-transition-old(.page-exit) {
+    animation: page-fade-out 150ms ease both;
+  }
+}
+
+/* entrances: a page's parts rise into place one after another as it mounts, on first load and
+   after every navigation. Each sets --enter-index for its place in the order; --enter-y is how far
+   it rises. Pure CSS, so it plays from the server's HTML with no wait on hydration, and the fill is
+   backwards only, so once done it leaves no hold on the hover transforms of what's inside */
+.enter {
+  animation: page-enter 750ms cubic-bezier(0.19, 1, 0.22, 1) backwards;
+  animation-delay: calc(80ms + var(--enter-index, 0) * 70ms);
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    translate: 0 var(--enter-y, 0.75rem);
+  }
+}
+
+/* for what spans the screen edge to edge, where a rise would open a gap above it */
+.enter-fade {
+  animation: page-fade-in 600ms ease-out backwards;
+  animation-delay: calc(80ms + var(--enter-index, 0) * 70ms);
+}
+
+@keyframes page-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes page-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .enter,
+  .enter-fade {
+    animation: page-fade-in 300ms ease backwards;
+    animation-delay: 0ms;
   }
 }
 
@@ -271,7 +356,7 @@
 }
 
 /* case study headings. Top-level sections are quiet labels ("— Context") and the content under them
-   leads; subsections are serif titles that step down in size with depth. Unlayered, so these win
+   leads; subsections are titles that step down in size with depth. Unlayered, so these win
    over the shared MDX heading classes, which Thoughts and Craft keep. Only the article's own
    headings: titles inside components (like the feature cards) keep their own styles */
 .case-study-article > h2 {
@@ -293,9 +378,8 @@
 }
 
 .case-study-article > :is(h3, h4, h5) {
-  font-family: var(--font-heading);
   font-weight: 500;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
 }
 
 .case-study-article > h3 {
@@ -324,9 +408,34 @@
   line-height: 1.35;
 }
 
+@media (min-width: 80rem) {
+  :root {
+    --rail-gap: 5.5rem;
+    --rail-r: 5rem;
+  }
+}
+
 /* no double-tap to zoom on touch screens; pinch-to-zoom still works, and taps respond at once.
    the scrollbar's space is always kept, so locking the page (the image lightbox) doesn't shift it */
 html {
   touch-action: manipulation;
   scrollbar-gutter: stable;
+}
+
+/* the sheet's soft top and bottom edges (components/page-frame.tsx): the page color, at most 85%
+   strong, thinning out along an ease-out curve rather than a straight line, so there's no visible
+   line where the fade ends. Points from the edge (set --fade-to: bottom or top) toward the content */
+@utility edge-fade {
+  background-image: linear-gradient(
+    to var(--fade-to, bottom),
+    color-mix(in oklab, var(--background) 85%, transparent) 0%,
+    color-mix(in oklab, var(--background) 66%, transparent) 18%,
+    color-mix(in oklab, var(--background) 48%, transparent) 33%,
+    color-mix(in oklab, var(--background) 32%, transparent) 46%,
+    color-mix(in oklab, var(--background) 19%, transparent) 58%,
+    color-mix(in oklab, var(--background) 10%, transparent) 69%,
+    color-mix(in oklab, var(--background) 4%, transparent) 80%,
+    color-mix(in oklab, var(--background) 1%, transparent) 90%,
+    transparent 100%
+  );
 }

@@ -3,11 +3,23 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useSound } from "use-sound";
+import { ScrollReveal } from "@/components/case-study/scroll-reveal";
 import { useAudioEnabled } from "@/context/use-audio-enabled";
 import type { BasePost } from "@/data/mdx";
 import { useHaptics } from "@/hooks/use-haptics";
+import { cn } from "@/lib/utils";
 
-/** The case studies as cards, two across on wider screens. Used on home and on /case-studies. */
+// the art spans the content column: the full width on phones, from lg up the viewport less the
+// sidebar's rail (on Work the cards overhang the rules a little), never more than the sheet allows
+const COVER_SIZES =
+  "(max-width: 1023px) 100vw, min(calc(100vw - 20rem), 70rem)";
+
+/**
+ * The case studies as one column of wide, square-cornered cards, newest first. Each is its cover
+ * art (exported from ./covers) with a short caption, live text over it: name and role, year
+ * and tagline. Cards below the fold ease up into
+ * place as they scroll in. Used on Work and on /case-studies.
+ */
 export function CaseStudyCards({ posts }: { posts: BasePost[] }) {
   const { trigger } = useHaptics();
   const { audioEnabled } = useAudioEnabled();
@@ -16,21 +28,28 @@ export function CaseStudyCards({ posts }: { posts: BasePost[] }) {
     soundEnabled: audioEnabled,
   });
 
+  // the tick first, so nothing in the haptics fallback can hold it up
   function handleMouseEnter() {
-    trigger("light");
     playHoverSFX();
+    trigger("light");
   }
 
   return (
-    <ul className="grid gap-x-6 gap-y-12 md:grid-cols-2">
-      {/* the first row sits above the fold (one card on phones, two from md up), so its covers
-          load eagerly; one of them is usually the page's LCP */}
-      {posts.map((post, index) => (
-        <li key={post.slug}>
-          <CaseStudyCard post={post} eager={index < 2} onMouseEnter={handleMouseEnter} />
-        </li>
-      ))}
-    </ul>
+    <>
+      <ul data-case-study-list className="flex flex-col gap-10 lg:gap-14">
+        {/* only the first card is above the fold, and usually the page's LCP */}
+        {posts.map((post, index) => (
+          <li key={post.slug}>
+            <CaseStudyCard
+              post={post}
+              eager={index === 0}
+              onMouseEnter={handleMouseEnter}
+            />
+          </li>
+        ))}
+      </ul>
+      <ScrollReveal selector="[data-case-study-list] > li" />
+    </>
   );
 }
 
@@ -44,39 +63,71 @@ function CaseStudyCard({
   onMouseEnter: () => void;
 }) {
   const { slug, metadata } = post;
-  // the case study's hero on its own background. Phones get a taller box with the whole image fitted
-  // inside (covering would crop the art's sides); from sm up it's the 5:2 box it gets on its page
-  const cover = metadata.hero?.src ?? metadata.image;
-  const byline = [metadata.role, metadata.timeline].filter(Boolean).join(" · ");
+  const { hero } = metadata;
+  // the 16:9 cover art fills the card; without one, the hero image is fitted whole on its own
+  // background
+  const cover = metadata.cover;
+  const art = cover ?? hero?.src ?? metadata.image;
+  // the year the work wrapped up: the last one in the timeline
+  const year = metadata.timeline?.match(/\d{4}/g)?.at(-1);
+  const name = metadata.name ?? metadata.title;
 
   return (
     <Link
       href={`/case-studies/${slug}`}
       onMouseEnter={onMouseEnter}
-      className="group flex flex-col gap-4 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-(--focus-ring) focus-visible:ring-offset-4 focus-visible:ring-offset-(--background)"
+      className="group flex flex-col gap-3 outline-none focus-visible:ring-2 focus-visible:ring-(--focus-ring) focus-visible:ring-offset-4 focus-visible:ring-offset-(--background)"
     >
+      <h2 className="sr-only">{metadata.title}</h2>
       <div
-        className="bg-muted ring-border relative aspect-[16/10] overflow-hidden rounded-xl ring-1 sm:aspect-[5/2]"
-        style={{ background: metadata.hero?.background }}
+        className="ring-border relative aspect-video overflow-hidden ring-1"
+        style={{ background: hero?.background }}
       >
-        {cover && (
-          // decorative here: the title right below names the case study
+        {art && (
+          // decorative here: the title and the caption name the case study
           <Image
-            src={cover}
+            src={art}
             alt=""
             fill
-            sizes="(max-width: 768px) 100vw, 50vw"
+            sizes={COVER_SIZES}
             loading={eager ? "eager" : "lazy"}
-            className="object-cover transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-[1.02] motion-reduce:transition-none"
+            className={cn(
+              "transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-[1.015] motion-reduce:transition-none",
+              cover ? "object-cover" : "object-contain"
+            )}
           />
         )}
+        {/* from sm up, the caption sits on the art along its bottom: name and role on the left,
+            year and tagline on the right. The art leaves that strip quiet, and a faint shade keeps
+            the white text legible on any art */}
+        <div className="absolute inset-x-0 bottom-0 hidden items-end justify-between gap-6 bg-linear-to-t from-black/25 to-transparent px-5 pt-10 pb-4 text-sm leading-snug text-white sm:flex">
+          <div className="flex min-w-0 flex-col">
+            <span className="truncate">{name}</span>
+            {metadata.role && (
+              <span className="truncate text-white/70">{metadata.role}</span>
+            )}
+          </div>
+          <div className="flex max-w-[60%] min-w-0 flex-col text-right">
+            {year && <span className="tabular-nums">{year}</span>}
+            {metadata.tagline && (
+              <span className="truncate text-white/70">{metadata.tagline}</span>
+            )}
+          </div>
+        </div>
       </div>
-      <div className="flex flex-col gap-1.5">
-        <h3 className="font-heading text-[1.375rem] leading-snug font-medium tracking-[-0.01em]">
-          {metadata.title}
-        </h3>
-        <p className="text-muted-foreground text-sm leading-relaxed">{metadata.summary}</p>
-        {byline && <p className="text-muted-foreground text-xs">{byline}</p>}
+      {/* phones: the same caption under the art, where it has room */}
+      <div className="flex items-start justify-between gap-4 text-sm leading-snug sm:hidden">
+        <div className="flex min-w-0 flex-col">
+          <span>{name}</span>
+          {metadata.tagline && (
+            <span className="text-muted-foreground">{metadata.tagline}</span>
+          )}
+        </div>
+        {year && (
+          <span className="text-muted-foreground shrink-0 tabular-nums">
+            {year}
+          </span>
+        )}
       </div>
     </Link>
   );

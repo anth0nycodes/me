@@ -4,8 +4,10 @@ import createMDX from "@next/mdx";
 
 const nextConfig: NextConfig = {
   /* config options here */
-  // this Mac on the local network, so phones can load the dev server (its address can change)
-  allowedDevOrigins: ["192.168.1.3", "192.168.1.5", "192.168.1.9"],
+  // this Mac on the local network, so phones can load the dev server. Its address changes, so any
+  // host on the home subnet is allowed; without a match Next blocks the dev scripts and the page
+  // never hydrates (nothing that needs JavaScript, like the pill menu, responds)
+  allowedDevOrigins: ["192.168.1.*"],
   pageExtensions: ["js", "jsx", "md", "mdx", "ts", "tsx"],
   reactCompiler: true,
   experimental: {

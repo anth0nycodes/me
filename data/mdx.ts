@@ -7,6 +7,12 @@ interface BasePostMetadata {
   publishedAt: string;
   summary: string;
   image?: string;
+  // case studies only: the card on the Work page. `cover` is its 16:9 art (exported from
+  // components/case-study/covers by `pnpm covers`), `name` the short label in its caption (the
+  // product or company) and `tagline` the one line beside it
+  cover?: string;
+  name?: string;
+  tagline?: string;
   // case studies only: the details grid under the title
   timeline?: string;
   role?: string;
