@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "check": "tsc --noEmit",
-    "og:craft": "node scripts/capture-craft-og.mjs"
+    "og:craft": "node scripts/capture-craft-og.mjs",
+    "covers": "node scripts/capture-case-study-covers.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.8.0",
@@ -23,6 +24,7 @@
     "cn": "^0.4.0",
     "framer-motion": "^12.34.5",
     "image-size": "^2.0.4",
+    "lenis": "1.3.30",
     "lucide-react": "^0.576.0",
     "motion": "^12.34.5",
     "next": "16.4.6",

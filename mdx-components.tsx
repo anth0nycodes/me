@@ -15,7 +15,7 @@ const components: MDXComponents = {
       <h2
         id={id}
         {...props}
-        className="not-prose font-heading text-foreground mt-14 mb-3 scroll-mt-28 text-[2rem] leading-tight font-normal tracking-[-0.01em] first:mt-0"
+        className="not-prose text-foreground mt-14 mb-3 scroll-mt-28 text-[2rem] leading-tight font-medium tracking-[-0.025em] first:mt-0"
       >
         <Link href={`#${id}`} className="hover:text-muted-foreground transition-colors">
           {children}
@@ -29,7 +29,7 @@ const components: MDXComponents = {
       <h3
         id={id}
         {...props}
-        className="not-prose font-heading text-foreground mt-10 mb-2 scroll-mt-28 text-[1.5rem] leading-snug font-normal"
+        className="not-prose text-foreground mt-10 mb-2 scroll-mt-28 text-[1.5rem] leading-snug font-medium tracking-[-0.02em]"
       >
         <Link href={`#${id}`} className="hover:text-muted-foreground transition-colors">
           {children}

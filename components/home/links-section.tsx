@@ -1,50 +1,39 @@
 "use client";
 
 import type { ComponentType, SVGProps } from "react";
-import Link from "next/link";
-import { Coffee, FileText } from "lucide-react";
+import { Github, Linkedin, Mail } from "lucide-react";
 import useSound from "use-sound";
-import { GithubIcon, GmailIcon, LinkedinIcon, XIcon } from "@/components/home/svgs";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { XIcon } from "@/components/home/svgs";
 import { useAudioEnabled } from "@/context/use-audio-enabled";
+import { DATA } from "@/data/me";
 import { useHaptics } from "@/hooks/use-haptics";
+import { HOVER_FILL } from "@/lib/hover-fill";
+import { cn } from "@/lib/utils";
 
-interface SocialLink {
-  title: string;
+export interface SocialLink {
+  label: string;
   href: string;
   icon: ComponentType<SVGProps<SVGSVGElement>>;
 }
 
-const links: SocialLink[] = [
+// also listed in the pill menu (components/pill-nav.tsx)
+export const SOCIAL_LINKS: SocialLink[] = [
+  { label: DATA.email, href: `mailto:${DATA.email}`, icon: Mail },
+  { label: "@anth0nycodes", href: "https://x.com/anth0nycodes", icon: XIcon },
   {
-    title: "github",
+    label: "anth0nycodes",
     href: "https://github.com/anth0nycodes",
-    icon: GithubIcon,
+    icon: Github,
   },
   {
-    title: "linkedin",
+    label: "anth0nycodes",
     href: "https://www.linkedin.com/in/anth0nycodes",
-    icon: LinkedinIcon,
-  },
-  { title: "x", href: "https://x.com/anth0nycodes", icon: XIcon },
-  {
-    title: "coffee chat ☕️",
-    href: "https://cal.com/anth0nycodes",
-    icon: Coffee,
-  },
-  {
-    title: "resume",
-    href: "https://anthonyhoang.dev/resume.pdf",
-    icon: FileText,
-  },
-  {
-    title: "email",
-    href: "mailto:hoanganthony2207@gmail.com",
-    icon: GmailIcon,
+    icon: Linkedin,
   },
 ];
 
-export function LinksSection() {
+/** The contact and social links, each an icon with its label: the foot of the sidebar. */
+export function LinksSection({ className }: { className?: string }) {
   const { audioEnabled } = useAudioEnabled();
   const [playHoverSFX] = useSound("/audio/hover-tick.wav", {
     volume: 0.125,
@@ -53,24 +42,28 @@ export function LinksSection() {
   const { trigger } = useHaptics();
 
   return (
-    <section className="border-separator flex items-center justify-between border-t pt-12 text-sm">
-      <span className="text-muted-inverse w-full">form follows function.</span>
-      <div className="flex gap-1.5">
-        {links.map(({ title, href, icon: Icon }) => (
-          <Tooltip key={title}>
-            <TooltipTrigger
-              render={<Link href={href} target="_blank" />}
-              aria-label={title}
+    <section
+      aria-label="Contact and links"
+      className={cn("flex flex-col gap-3 text-sm", className)}
+    >
+      <p className="text-muted-foreground text-xs">form follows function.</p>
+      <ul className="flex flex-col gap-0.5">
+        {SOCIAL_LINKS.map(({ label, href, icon: Icon }) => (
+          <li key={href} className="flex">
+            <a
+              href={href}
+              target={href.startsWith("mailto:") ? undefined : "_blank"}
+              rel="noopener noreferrer"
               onMouseEnter={() => playHoverSFX()}
               onClick={() => trigger("light")}
-              className="text-foreground hover:bg-muted flex size-6 shrink-0 items-center justify-center rounded-md transition-colors"
+              className={cn(HOVER_FILL, "flex min-w-0 items-center gap-2 py-1")}
             >
-              <Icon className="size-3 shrink-0" />
-            </TooltipTrigger>
-            <TooltipContent>{title}</TooltipContent>
-          </Tooltip>
+              <Icon aria-hidden="true" className="size-3.5 shrink-0" />
+              <span className="truncate">{label}</span>
+            </a>
+          </li>
         ))}
-      </div>
+      </ul>
     </section>
   );
 }
