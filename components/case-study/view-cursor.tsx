@@ -44,9 +44,17 @@ export function useViewCursor() {
 
   function onPointerMove(event: PointerEvent) {
     if (event.pointerType !== "mouse") return;
-    x.set(event.clientX);
-    y.set(event.clientY);
-    if (!active) setActive(true);
+    if (active) {
+      x.set(event.clientX);
+      y.set(event.clientY);
+      return;
+    }
+    // no enter came first (the pointer was already over the cover when the page loaded or
+    // hydrated, or the cover slid in under it), so the pill starts where the pointer is instead
+    // of gliding in from the top left
+    x.jump(event.clientX);
+    y.jump(event.clientY);
+    setActive(true);
   }
 
   function onPointerLeave() {
