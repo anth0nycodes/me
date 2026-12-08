@@ -46,7 +46,7 @@ export default function WorkPage() {
             </div>
           </dl>
         </header>
-        {/* from lg up the cards overhang both of the content's rules by 12px, while the text above
+        {/* from lg up the cards overhang both of the content's edges by 12px, while the text above
             stays inside them */}
         <section
           aria-label="Case studies"

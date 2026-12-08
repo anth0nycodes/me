@@ -11,7 +11,7 @@ import { useHaptics } from "@/hooks/use-haptics";
 import { cn } from "@/lib/utils";
 
 // the art spans the content column: the full width on phones, from lg up the viewport less the
-// sidebar's rail (on Work the cards overhang the rules a little), never more than the sheet allows
+// sidebar's rail (on Work the cards overhang the content's edges a little), never more than the sheet allows
 const COVER_SIZES =
   "(max-width: 1023px) 100vw, min(calc(100vw - 20rem), 70rem)";
 
