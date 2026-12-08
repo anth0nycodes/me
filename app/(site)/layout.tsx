@@ -17,7 +17,7 @@ export default function SiteLayout({
       <PageFrame />
       <PillNav />
       {/* from lg up: a centered sheet, the sidebar pinned in its first column and the page in the
-          second, both lined up with the frame's rules (the rails in globals.css). Below lg the
+          second, both lined up with the frame's columns (the rails in globals.css). Below lg the
           sidebar gives way to the floating pill, with room left for it above the page; its menu
           holds the contact links too */}
       <div className="mx-auto flex w-full max-w-(--sheet-max) flex-1 flex-col lg:grid lg:grid-cols-[var(--rail-w)_minmax(0,1fr)] lg:items-start">

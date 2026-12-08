@@ -15,7 +15,7 @@ import { SOCIAL_LINKS } from "@/components/home/links-section";
 import { ThemeToggler } from "@/components/theme-toggler";
 import { useAudioEnabled } from "@/context/use-audio-enabled";
 import { useHaptics } from "@/hooks/use-haptics";
-import { HOVER_FILL } from "@/lib/hover-fill";
+import { HoverNudge, NUDGE_LINK } from "@/components/ui/hover-nudge";
 import { NAV_LINKS } from "@/lib/nav-links";
 import { cn } from "@/lib/utils";
 
@@ -218,23 +218,22 @@ export function PillNav() {
                         rel="noopener noreferrer"
                         onMouseEnter={() => playHoverSFX()}
                         onClick={() => trigger("light")}
-                        className={cn(
-                          HOVER_FILL,
-                          "flex min-w-0 items-center gap-2 py-1"
-                        )}
+                        className={cn(NUDGE_LINK, "flex min-w-0 py-1")}
                       >
-                        <Icon
-                          aria-hidden="true"
-                          className="size-3.5 shrink-0"
-                        />
-                        <span className="truncate">{label}</span>
+                        <HoverNudge className="flex min-w-0 items-center gap-2">
+                          <Icon
+                            aria-hidden="true"
+                            className="size-3.5 shrink-0"
+                          />
+                          <span className="truncate">{label}</span>
+                        </HoverNudge>
                       </a>
                     </li>
                   ))}
                 </ul>
                 <div className="flex items-center justify-between">
                   <p className="text-muted-foreground text-xs">
-                    form follows function.
+                    where you can find me
                   </p>
                   {/* the toggles' padding is pulled into the margin so their icons line up with
                       the text's edge */}
