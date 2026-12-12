@@ -1,6 +1,7 @@
 import { Feature, FeatureGrid } from "@/components/case-study/feature-grid";
 import { ImageGroup } from "@/components/case-study/image-group";
 import { ToolbarScan } from "@/components/case-study/toolbar-scan";
+import { TracemarkUserCount } from "@/components/case-study/tracemark-user-count";
 import { Video } from "@/components/ui/video";
 import {
   landingV1SrcSet,
@@ -31,25 +32,31 @@ export const metadata = {
 
 ## Context
 
-Tracemark is a browser extension for Chrome and Firefox that lets you annotate/markup any website and copy the results to your clipboard or export them as an image.
+Tracemark is a Chrome and Firefox extension for marking up any website, then copying the result to your clipboard or exporting it as an image.
+
+## Results
+
+<TracemarkUserCount />
+
+v1 launched on the Chrome Web Store in early August, and I kept shipping updates instead of waiting for one big release. v2 rolled out from late October to early November, and Tracemark came to [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/tracemark) in late November.
+
+As of November 9, on the Chrome Web Store: daily installs jumped from 1–3 to around 25–30 once v2 started rolling out, for 443 total. Weekly users went from single digits to around 15, with only 6 uninstalls, and reviews went from 2 to 5. On Product Hunt, it placed #43 out of over 1,000 launches.
+
+![Chrome Web Store installs from August 16 to November 9: 443 total, flat at one to three a day until late October, then around 25 to 30 a day](/case-studies/tracemark/metrics/installs.png)
+
+![Weekly users over time: around 4 to 8 through v1, peaking at 22 in late October, then around 15](/case-studies/tracemark/metrics/weekly-users.png)
+
+> Tracemark is really helpful for quickly communicating changes related to product design. It saves me time from using GPT image to create mock-ups and skips all of the iteration. So I can just indicate exactly what I want the way I want it. It's a useful collaboration tool I recommend for any team that does a lot of design iteration.
+>
+> — Runbo Li, Chrome Web Store review
 
 ## Problem
 
-### Background
-
-My friend, [Arman](https://x.com/ksw_arman), likes to annotate website UIs. He uses those annotations as an effective way of providing context for his coding agents; that way, he can make changes/adjustments to the UI to his liking.
-
-His current flow:
+My friend, [Arman](https://x.com/ksw_arman), annotates website UIs to give his coding agents context on what to change. His flow:
 
 ![Arman's current flow: begin on any website, take a screenshot of a portion of the page, open Excalidraw, paste the image, annotate on top of it, export the image with the annotations, paste it in Cursor, done](/case-studies/tracemark/flow-before.png)
 
-Although this might seem like a straightforward process, there is actually a ton of friction behind the scenes, with most of it spanning the process of screenshotting a portion of the UI and annotating it in Excalidraw. Frequently repeating this chunk of the flow over and over again to accomplish his objective eventually got repetitive and tiring.
-
-### The Opportunity
-
-Back in January 2026, I posted on X asking for [project ideas](https://x.com/anth0nycodes/status/2007875169013190765) because I had no idea what to work on after wrapping up a previous [side project](https://github.com/anth0nycodes/license-generator).
-
-Arman commented a link on my post that referred to [one of his other posts](https://x.com/ksw_arman/status/1989823979520221261), where he described the friction he had with his aforementioned process of annotating web UI.
+Screenshotting and annotating in Excalidraw, over and over, got tiring fast. In January 2026, I [asked on X](https://x.com/anth0nycodes/status/2007875169013190765) for project ideas, and Arman replied with [his post](https://x.com/ksw_arman/status/1989823979520221261) about exactly this:
 
 <ImageGroup>
 
@@ -62,20 +69,15 @@ Arman commented a link on my post that referred to [one of his other posts](http
 
 </ImageGroup>
 
-So I decided to pursue this project (for free, since it just sounded fun) because I thought it'd be pretty cool to solve a problem I had zero background or context in at the time; it seemed like a good challenge!
+I took it on (for free, since it sounded fun) as a challenge in a space I had zero context in.
 
 ## Research
 
-After I told Arman I was down to pursue the project, he initially pitched the idea of making it a Chrome extension. But before I dug into design and development, I figured it made sense to conduct some competitive analysis first. I looked into existing Chrome extensions that, more or less, solved Arman's inefficient annotation workflow.
+Before designing anything, I looked at the two most popular extensions doing this already: [Page Marker](https://chromewebstore.google.com/detail/page-marker-draw-on-web/jfiihjeimjpkpoaekpdpllpaeichkiod) and [Web Paint Tool](https://chromewebstore.google.com/detail/web-paint-tool-draw-onlin/iklgljbighkgbjoecoddejooldolenbj). Both got the job done, but fell short on UI and UX.
 
-- [Page Marker](https://chromewebstore.google.com/detail/page-marker-draw-on-web/jfiihjeimjpkpoaekpdpllpaeichkiod) is by far the most popular and widely used extension that accomplished what I envisioned. It's an all-in-one extension that injects a toolbar full of annotation tools, including text, frames, pencils, and more.
-- [Web Paint Tool](https://chromewebstore.google.com/detail/web-paint-tool-draw-onlin/iklgljbighkgbjoecoddejooldolenbj) was the second most popular, and it essentially did everything that Page Marker did as well.
+### The UI felt outdated
 
-You might be wondering: if there were already such tools, why bother reinventing the wheel? The answer has 2 halves: UI and UX.
-
-### The UI was alright, but could've been much better
-
-Both extensions got the job done, but the toolbar UI felt way too clunky and awkward to navigate. They consisted of either multiple long columns or rows of different types of tools/controls, and it felt like multiple elements were competing for attention.
+Both toolbars were clunky: long columns or rows of tools competing for attention, with inconsistent spacing, unclear icons, and weak hierarchy.
 
 <ImageGroup className="grid items-end gap-4 sm:grid-cols-[1fr_3fr]">
 
@@ -95,29 +97,24 @@ Both extensions got the job done, but the toolbar UI felt way too clunky and awk
 
 </ImageGroup>
 
-Also, frankly speaking, these toolbars didn't look very visually appealing and seemed pretty outdated by today's standards for modern UI. Among the issues were inconsistent spacing, unclear iconography, and poor visual hierarchy.
+### The UX had gaps
 
-### The UX vastly needed improvement
-
-I wasn't a big fan of the toolbars spanning more than one centralized row/column, as it required the user to scan across multiple rows/columns, adding unnecessary friction instead of maintaining a single, clear focal point.
+Spreading tools across multiple rows or columns made you scan around instead of looking at one focal point.
 
 <ToolbarScan />
 
-Furthermore, other aspects of both extensions didn't logically make sense:
+On top of that:
 
-- Both extensions included shortcuts, but they weren't visible on each tool, forcing users to memorize them.
-- Both extensions had vague sizing controls: Page Marker's size slider had no numerical or visual representation, so users had to guess their intended size through trial and error. Web Paint Tool uses a percentage to determine size, but this is extremely vague, and nothing can be deduced from using a percentage when a user is unsure of the numerical baseline unit.
-- Both extensions didn't return to a "Select" tool for certain objects: Using Figma and Excalidraw as a reference, for tools like shapes, text, or lines/arrows, after letting go of your cursor and creating the final shape, the tool immediately selects the object you just created. This way, you can immediately adjust the object, whether it's its position, size, or anything else you might've missed/unintentionally did when initially creating it.
-- Page Marker doesn't have an option to temporarily hide the extension from the page without completely removing it, which would remove all the user's annotations. A toggle button, or even a keybind, would be useful when the user wants to view the entire page UI again with nothing obstructing the view.
-- Web Paint Tool doesn't have a "Select" tool for users to interact with annotated objects, for instance, to rescale or move them around (the importance of having this is as mentioned a few bullet points ago).
+- Shortcuts existed but weren't shown on the tools, so you had to memorize them.
+- Sizing was vague: Page Marker's slider had no values, and Web Paint Tool used a percentage of nothing in particular.
+- Neither selected a shape right after you drew it, the way Figma and Excalidraw do, so you couldn't adjust it straight away. Web Paint Tool had no Select tool at all.
+- Page Marker had no way to hide your annotations without deleting them.
 
 ## Design Decisions
 
-With these findings, I had a clearer idea of the kind of extension I wanted to make. So I decided to hop into a Figma file and start prototyping ideas.
-
 ### v1
 
-Beginning in early January, I was referring to existing toolbar UIs such as the ones found on Figma / Excalidraw (since Arman was already familiar with this UI + I thought it looked pretty appealing) and came up with this:
+In January, I started in Figma, borrowing from the Figma and Excalidraw toolbars Arman already knew:
 
 <ImageGroup>
 
@@ -129,15 +126,11 @@ Beginning in early January, I was referring to existing toolbar UIs such as the 
 
 </ImageGroup>
 
-I decided to keep it a single, uniform row of tools/utilities; that way, there is a single clear focal point, and users only have to scan horizontally across one row. I also tackled the unclear sizing issue in the other tools by creating predefined stroke sizes for certain tools that use them, like the pencil and eraser. Doing it this way reduces the potential lack of clarity users might feel by giving them just a few options they would realistically need. These option icons are also made distinctive by using different stroke-weight sizes, which gives a good idea of the thickness or weight the actual tool would be.
-
-I also wanted to add a few other features I noticed the other tools didn't have, such as additional frame-type options for the frame tool and a copy-to-clipboard button.
-
-At the time, I thought this looked decent. But later on, I realized it could have been much, much better, which led me to the next version of Tracemark.
+One row of tools keeps a single focal point. For sizing, I gave the pencil and eraser three preset sizes, with icons drawn at matching stroke weights so you can see the size before you pick it. I also added frame shapes and a copy-to-clipboard button, which the others didn't have.
 
 ### v2
 
-I took a few months off to try other things, but eventually came back to Tracemark during the summer-fall period. During this time, I learned more about design systems and their importance within a product, so I figured I should establish a formal design system for Tracemark.
+After a few months off, I came back over the summer having learned about design systems, so I built one for Tracemark first:
 
 <ImageGroup className="grid items-start gap-4 sm:grid-cols-2">
 
@@ -157,7 +150,7 @@ I took a few months off to try other things, but eventually came back to Tracema
 
 </ImageGroup>
 
-Now that I had a consistent design system to refer to, I iterated upon the v1 designs that I had for the toolbar and ended up with:
+Then I reworked the toolbar on top of it:
 
 <ImageGroup className="grid items-start gap-4 sm:grid-cols-2">
 
@@ -177,53 +170,35 @@ Now that I had a consistent design system to refer to, I iterated upon the v1 de
 
 </ImageGroup>
 
-Most of the design is similar to v1 of Tracemark, with some changes. For instance, version 1 of Tracemark had an additional menu you could click to use secondary actions or utilities, such as clearing the canvas, exporting the whole page, or copying the whole page to your clipboard. After talking with Arman and getting his opinion on v1, I realized the full-page export/copy-to-clipboard options weren't very reliable because the image that would be downloaded/copied would be zoomed out so much that it was hard to see the annotations. So, I removed those full-page options and kept only the initial copy and export buttons for the annotations within the current viewport. I also decided to place the clear canvas utility action right next to those utilities, as a trash can icon, since it is a universally understood icon for destruction/removal.
-
-Aside from cleaning up the secondary actions, I went back to my research findings and made sure v2 actually addressed the gaps I noticed in the other extensions, while keeping (and improving on) what they already got right:
+Arman's feedback was that v1's full-page export came out too zoomed out to read, so I dropped the full-page options and kept copy and export for the current viewport, with a trash can for clearing the canvas next to them. Visually, the toolbar became a pill with outlined icons, and the active tool got a background fill instead of a black bar. The rest of v2 closes the gaps from my research:
 
 <FeatureGrid>
   <Feature title="Visible shortcuts">
-    Every tool now has its shortcut letter displayed right on it (I for
-    Interact, V for Select, P for Pencil, and so on). I swapped out the number
-    shortcuts from v1 for letters, since letters are more intuitive and match
-    what Figma and Excalidraw already use. Having the letter on the tool itself
-    means you can see it on demand, rather than having to remember it.
+    Each tool shows its shortcut letter (V for Select, P for Pencil, and so
+    on). Letters replaced v1&apos;s numbers to match Figma and Excalidraw.
   </Feature>
   <Feature title="Hiding the extension">
-    You can now toggle the visibility of the toolbar and your annotations with
-    ⌘. / Ctrl+., which hides everything without getting rid of your work. This
-    was the option Page Marker was missing.
+    ⌘. / Ctrl+. hides the toolbar and your annotations without losing your
+    work, which Page Marker was missing.
   </Feature>
   <Feature title="Interact tool">
-    Both extensions already let you go back to the page underneath, in case you
-    wanna copy some text or click something, but I felt my icon choice made
-    more sense. I went with a hand, since it reads as reaching through to
-    touch the page itself.
+    Lets you click or copy text on the page underneath. A hand icon reads as
+    reaching through to touch the page.
   </Feature>
   <Feature title="Highlighter tool">
-    A translucent stroke for marking up text. I used this one as a reference
-    from Page Marker, since it already had it, and it fits well with students
-    using Tracemark to take notes.
+    A translucent stroke for marking up text, borrowed from Page Marker and
+    handy for students taking notes.
   </Feature>
   <Feature title="Edge snapping">
-    The toolbar can be dragged around, but it snaps to the edges of the screen
-    (horizontal on the top and bottom, vertical on the left and right). You can
-    still drag it to a custom spot along an edge, just not anywhere else. The
-    main focal point of most websites is essentially the center of the screen,
-    so keeping the toolbar on the edges means it never obstructs what you're
-    actually looking at. Technically nobody complained about this, but I figured
-    snapping was better UX, and it just felt better to use.
+    The toolbar snaps to the screen edges, horizontal on top and bottom and
+    vertical on the sides, so it stays out of the center where the content is.
   </Feature>
   <Feature title="Theme toggle">
-    Depending on whether the site you were on was light or dark, the toolbar
-    could be pretty hard to see, so I added a light/dark theme toggle to account
-    for both (it follows your system by default). This also takes user
-    preference into account, and neither of the two leading extensions had it.
+    Light and dark themes, following your system by default, so the toolbar
+    stays visible on any site.
   </Feature>
   <Feature title="Close button">
-    Both extensions already had a way to close the toolbar, but I made it more
-    intuitive by using an X icon, since an X is what people usually read as
-    closing something.
+    A plain X, since that&apos;s what people read as closing something.
   </Feature>
 </FeatureGrid>
 
@@ -234,15 +209,11 @@ Aside from cleaning up the secondary actions, I went back to my research finding
   aria-label="The v2 Tracemark toolbar on a landing page: highlighting the headline and subtitle in red, hiding everything with Command period and bringing it back, using the Interact tool to select text on the page, switching the toolbar to dark mode, dragging it so it snaps to each edge of the screen, and closing it with the X button"
 />
 
-Visually, I rounded the toolbar into a pill and swapped the filled icons for outlined ones (including a custom Text icon). This way, everything follows the iconography in the design system, and I replaced the black bar above the active tool with a simple background fill.
-
 ## Branding
-
-When I first tackled v1, I didn't really consider product identity or branding. My focus was on the toolbar itself, which is why the first iteration looked pretty lackluster for both the product and the landing page.
 
 ### v1
 
-For the logo, I went with a pencil that I created as a vector in Figma. Going into this months ago, I figured a pencil was a smart choice since drawing was part of the extension.
+In v1, I focused on the toolbar and barely thought about branding. The logo was a pencil, since drawing was part of the extension.
 
 <ImageGroup>
 
@@ -268,7 +239,7 @@ For the logo, I went with a pencil that I created as a vector in Figma. Going in
 
 ### v2
 
-For v2, I started by actually defining what Tracemark is as a product before designing anything else:
+For v2, I defined the product before designing anything. Later, I added developers to the audience, since they can use Tracemark with coding agents the way Arman does.
 
 <ImageGroup>
 
@@ -280,11 +251,9 @@ For v2, I started by actually defining what Tracemark is as a product before des
 
 </ImageGroup>
 
-The target audience started as UI/UX critics and students. Later, I added developers after realizing they could also use Tracemark to iterate with their coding agents, similar to how Arman does.
+#### Type, color, and spacing
 
-#### Typography
-
-I wanted fonts that were a mix of professional, playful, and expressive. I ended up with Bricolage Grotesque for headings and the wordmark, since I thought it perfectly mixed all three, and Manrope for body text, since it's refined, modern, and professional.
+Bricolage Grotesque for headings and the wordmark mixes professional, playful, and expressive. Manrope keeps body text clean. Alongside them are a neutral scale with six brand colors and a 4px spacing grid.
 
 <ImageGroup>
 
@@ -296,25 +265,13 @@ I wanted fonts that were a mix of professional, playful, and expressive. I ended
 
 </ImageGroup>
 
-#### Colors
+<ImageGroup className="grid items-start gap-4 sm:grid-cols-[3fr_1fr]">
 
-For the landing page, I paired a neutral scale with six brand colors: red, green, yellow, and three shades of blue.
-
-<ImageGroup>
-
-<figure className="mx-auto w-full max-w-[607px]">
+<figure>
 
 ![Landing page colors: six neutrals from near-black to off-white, and six brand colors in red, green, yellow, light blue, blue, and dark blue](/case-studies/tracemark/brand-colors.png)
 
 </figure>
-
-</ImageGroup>
-
-#### Spacing
-
-I also set up a spacing scale on a 4px grid, running from 0 to 96px, plus a 1px step.
-
-<ImageGroup>
 
 <figure className="mx-auto w-full max-w-[202px]">
 
@@ -326,59 +283,28 @@ I also set up a spacing scale on a 4px grid, running from 0 to 96px, plus a 1px 
 
 #### The logo
 
-With the brand defined, I soon realized that the pencil logo didn't really fit. The point of the extension is annotation/markup, not drawing, and user feedback backed this up: the pencil read as a drawing tool, and it was hard to make out at small sizes like in a navbar.
+The pencil didn't fit anymore. Tracemark is for markup, not drawing, and users said it read as a drawing tool and was hard to make out at navbar sizes.
 
 ![Before: the pencil logo in an outlined tile. Feedback: hard to tell it was a pencil on a monitor; a pencil reads as a drawing tool.](/case-studies/tracemark/logo-process/01-before.png)
 
-So I went back to the drawing board and iterated with Claude over six rounds, picking the strongest directions each round and pushing them further. Here's the whole journey at a glance:
+I iterated with Claude over six rounds, keeping the strongest directions each time:
 
 ![Logo exploration, from a pencil to a pointer that marks things up: the pencil, then one pick from each of six rounds, ending in the final cursor and red marker stroke](/case-studies/tracemark/logo-process/00-evolution.png)
 
-**Round 1:** I started broad with eight directions: either circling the thing, like you would when critiquing something, or pointing at it with a cursor. The cursor trail and cursor highlight felt the most like Tracemark, so those two moved forward.
+1. Eight broad directions, circling or pointing. A cursor with a trail felt the most like Tracemark.
+2. Yellow kept vanishing on white, so every mark went red, the red of a graded paper.
+3. A curved marker stroke held up even at 16px.
+4. Tuning one thing at a time, a gentle S felt the most freshly drawn.
+5. A thinner stroke balanced the wordmark.
+6. Tilting the cursor −20° made it read as a flick mid-gesture.
 
-![Round 1, eight directions: four hand-drawn circles and four cursors paired with a mark. Cursor trail and cursor highlight are picked.](/case-studies/tracemark/logo-process/02-round-1.png)
-
-**Round 2:** The trails were looking a bit busy, so I simplified them. The yellow highlights also kept vanishing on white backgrounds, so I tried making them bigger, outlining them, or turning them into a tile.
-
-![Round 2: four calmer red trails and four stronger yellow highlights. The highlight trail is picked.](/case-studies/tracemark/logo-process/03-round-2-yellow.png)
-
-Yellow still wasn't holding up, so I switched every mark to red. Red is the go-to color for markup, the same red you'd see on a graded paper at school, which fits since I'm marketing Tracemark towards students as well. Page Marker also uses red for its icon, and that already seemed to do well for them.
-
-![Round 2 in red: the same eight marks, all in red. The swoosh, bold S, and highlight trail are picked.](/case-studies/tracemark/logo-process/04-round-2-red.png)
-
-**Round 3:** From there, I explored different takes on the trail itself, from marker strokes to thinner line trails. The curved marker held up well even at 16px, and it still felt hand-made.
-
-![Round 3: eight red trail variants, from marker strokes to line trails. The curved marker is picked.](/case-studies/tracemark/logo-process/05-round-3.png)
-
-**Round 4:** Then I tuned the curved marker one change at a time: weight, curve, length, spacing, cursor size, tilt, outline, and tip. The gentle S felt the most freshly drawn.
-
-![Round 4: ten variants of the curved marker, each changing one thing. The gentle S is picked.](/case-studies/tracemark/logo-process/06-round-4.png)
-
-**Round 5:** A thinner stroke balanced the mark out next to the wordmark, and a small gap made the stroke and the cursor read as two clear parts.
-
-![Round 5: eight variants of the gentle S. Thinner with a gap, and thinner with a gap and tilt, are picked.](/case-studies/tracemark/logo-process/07-round-5.png)
-
-**Round 6:** Tilting the cursor added a sense of motion. Counter-clockwise read like a flick mid-gesture, so I went with −20°.
-
-![Round 6: the cursor tilted from −8° to −28° and clockwise along the stroke. −20° with a smaller gap is picked.](/case-studies/tracemark/logo-process/08-round-6.png)
-
-**Final:** Looking at it again, the gap made it read as two separate pieces rather than one mark. So, I tucked the stroke under the cursor and thinned the cursor's white outline down to a hairline, which finally made it read as one gesture. I also made a tile version that sits in a hand-drawn rounded square for app-icon spots.
+Finally, I tucked the stroke under the cursor so the two read as one mark, and made a rounded-square tile for app icons.
 
 ![Final: the stroke tucked under the cursor with a hairline outline, the full logo with the wordmark, and the rounded-square tile](/case-studies/tracemark/logo-process/09-final.png)
 
-<ImageGroup>
+#### Mascots and domain
 
-<figure className="mx-auto w-full max-w-[633px]">
-
-![The v2 logo lockups: the tile, the mark alone, the mark with tracemark.fun, and the mark with tracemark](/case-studies/tracemark/logo-v2.png)
-
-</figure>
-
-</ImageGroup>
-
-#### Mascots
-
-To lean further into the expressive side of the brand, I also drew a few mascots in Figma for the landing page, each one matching one of the brand colors:
+I drew three mascots, one per brand color, to lean into the expressive side. And since tracemark.com was taken, I went with tracemark.fun, which fit the playful brand anyway.
 
 <ImageGroup>
 
@@ -389,10 +315,6 @@ To lean further into the expressive side of the brand, I also drew a few mascots
 </figure>
 
 </ImageGroup>
-
-#### The domain
-
-Funnily enough, tracemark.com was taken, so I went with tracemark.fun instead. I guess it all worked out, though, since I eventually wanted playfulness to be part of the established brand anyway.
 
 <figure>
 
@@ -408,42 +330,26 @@ Funnily enough, tracemark.com was taken, so I went with tracemark.fun instead. I
 
 ## Outcome
 
-Here is Arman's new flow:
+Arman's new flow:
 
 ![Arman's new flow: begin on any website, open Tracemark, annotate directly on the website, copy the viewport annotations to the clipboard or export them, paste in Cursor, done](/case-studies/tracemark/flow-after.png)
 
-Compared to his old flow, that's 4 steps instead of 6, and he no longer has to bounce between the website, Excalidraw, and Cursor. Everything up until pasting happens directly on the page he's already on. He still uses Tracemark to this day.
-
-As for everyone else, v1 launched on the Chrome Web Store in early August. I still wanted to get something out there for more feedback, which is why I kept updating the store listing with newer versions of v1 instead of waiting to ship everything at once. Those updates eventually led towards v2, which I also rolled out incrementally, starting with a renamed store listing ("Tracemark – Live Web Markup") in late October and wrapping up with the redesigned toolbar and landing page in early November. In late November, I also brought Tracemark to [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/tracemark), so it's no longer Chrome-only.
-
-Since the Firefox listing is brand new, the numbers below are all from the Chrome Web Store. Weekly users sat in the single digits throughout v1, and are now around 15. Total installs are at 443, with daily installs jumping from 1–3 a day to around 25–30 a day once v2 started rolling out. Uninstalls stayed low at 6 total, and reviews went from 2 to 5. I also launched Tracemark on Product Hunt, where it placed #43 out of over 1,000 launches.
-
-![Chrome Web Store installs from August 16 to November 9: 443 total, flat at one to three a day until late October, then around 25 to 30 a day](/case-studies/tracemark/metrics/installs.png)
-
-![Uninstalls over the same period: 6 in total, one at a time](/case-studies/tracemark/metrics/uninstalls.png)
-
-![Impressions across the Chrome Web Store: 127, rising from late October](/case-studies/tracemark/metrics/impressions.png)
-
-![Weekly users over time: around 4 to 8 through v1, peaking at 22 in late October, now around 15](/case-studies/tracemark/metrics/weekly-users.png)
-
-One of those reviews from Runbo Li sums up the use case pretty well:
-
-> Tracemark is really helpful for quickly communicating changes related to product design. It saves me time from using GPT image to create mock-ups and skips all of the iteration. So I can just indicate exactly what I want the way I want it. It's a useful collaboration tool I recommend for any team that does a lot of design iteration.
+That's 4 steps instead of 6, with no bouncing between the website, Excalidraw, and Cursor. He still uses it today.
 
 ## Reflection
 
 ### Establish the foundation first
 
-The biggest thing I'd do differently is establish my ICP, brand identity, core UX, and a structured design system from the very beginning. It would've made the entire process much more structured and a lot less confusing/difficult. For instance, if I had made Figma components for the different tool states, I could've created the toolbar much faster, instead of copy-pasting and manually changing fill colors, icons, etc.
+Defining the audience, brand, and design system from day one would've saved a lot of confusion. Figma components for tool states alone would've saved hours of copy-pasting.
 
 ### Your users' opinions matter most
 
-At the end of the day, your product is for your users, so their opinion matters the most. Many of the biggest v2 changes, like removing the full-page export and swapping out the pencil logo, came directly from feedback. Getting real user feedback is the most crucial thing you can do to improve a product.
+The biggest v2 changes, like dropping full-page export and the pencil logo, came straight from feedback.
 
 ### Treating it like an actual product
 
-Taking a few months off ended up being one of the best things for Tracemark. When I came back, I could think of it through an actual product lens, not just another side project I didn't really care about getting real users for. My mentality shifted, and I realized that I had the chance to make this a better product than what was already on the market.
+Stepping away for a few months let me come back seeing Tracemark as a real product, not just a side project.
 
 ### What's next
 
-For now, I think Tracemark is pretty complete. But the [code is open source](https://github.com/anth0nycodes/tracemark), so anyone is welcome to contribute or fork it and build their own version :)
+For now, I think Tracemark is pretty complete. But the [code is open source](https://github.com/anth0nycodes/tracemark), so anyone is welcome to contribute or fork it :)
