@@ -49,7 +49,7 @@ export default function AboutPage() {
               alt="My desk: a monitor with a light bar showing Figma, a cream keyboard, and a row of anime figures"
               width={960}
               height={720}
-              caption="The setup · my bedroom"
+              caption="My setup"
               tilt={-3}
               className="w-[62%] shrink-0"
             />
@@ -67,10 +67,15 @@ export default function AboutPage() {
           <div className="text-muted-foreground enter flex max-w-[36rem] flex-col gap-5 text-[0.9375rem] leading-[1.7] [--enter-index:4]">
             <p>
               I started out in frontend development, interning as an engineer at{" "}
-              <TextLink href="https://magichour.ai">Magic Hour</TextLink> and{" "}
-              <TextLink href="https://deep24.com">Deep24</TextLink>, before
-              moving into product design. Now I&apos;m back at Magic Hour as a
-              product design intern. On the side, I made{" "}
+              <TextLink href="https://magichour.ai" underline="hover">
+                Magic Hour
+              </TextLink>{" "}
+              and{" "}
+              <TextLink href="https://deep24.com" underline="hover">
+                Deep24
+              </TextLink>
+              , before moving into product design. Now I&apos;m back at Magic
+              Hour as a product design intern. On the side, I made{" "}
               <TextLink href="https://tracemark.fun">Tracemark</TextLink>, a
               browser extension for marking up any website.
             </p>

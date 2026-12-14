@@ -18,34 +18,42 @@ export default function WorkPage() {
             interfaces that feel as good as they look.
           </h1>
           {/* side by side, wrapping to a stack when a narrow screen can't fit both on a line. Each
-              line stays whole */}
+              line stays whole. Each company's link takes in its icon; the underline stays under the
+              name */}
           <dl className="enter mt-1 flex flex-wrap gap-x-20 gap-y-4 text-sm [--enter-index:3]">
             <div className="flex flex-col gap-1">
               <dt className="text-muted-foreground text-xs">Currently</dt>
               <dd className="whitespace-nowrap">
                 Designing @{" "}
-                <CompanyFavicon
-                  href="https://magichour.ai"
-                  className="mr-1 inline-block align-[-2px]"
-                />
-                <TextLink href="https://magichour.ai">Magic Hour</TextLink>
+                <TextLink href="https://magichour.ai" underline="hover">
+                  <CompanyFavicon
+                    href="https://magichour.ai"
+                    className="mr-1 inline-block align-[-2px]"
+                  />
+                  Magic Hour
+                </TextLink>
               </dd>
             </div>
             <div className="flex flex-col gap-1">
               <dt className="text-muted-foreground text-xs">Previously</dt>
               <dd className="whitespace-nowrap">
                 Engineered @{" "}
-                <CompanyFavicon
-                  href="https://deep24.com"
-                  className="mr-1 inline-block align-[-2px]"
-                />
-                <TextLink href="https://deep24.com">Deep24</TextLink>,{" "}
-                <CompanyFavicon
-                  href="https://magichour.ai"
-                  className="mr-1 inline-block align-[-2px]"
-                />
-                <TextLink href="https://magichour.ai">Magic Hour</TextLink> &
-                more
+                <TextLink href="https://deep24.com" underline="hover">
+                  <CompanyFavicon
+                    href="https://deep24.com"
+                    className="mr-1 inline-block align-[-2px]"
+                  />
+                  Deep24
+                </TextLink>
+                ,{" "}
+                <TextLink href="https://magichour.ai" underline="hover">
+                  <CompanyFavicon
+                    href="https://magichour.ai"
+                    className="mr-1 inline-block align-[-2px]"
+                  />
+                  Magic Hour
+                </TextLink>{" "}
+                & more
               </dd>
             </div>
           </dl>
