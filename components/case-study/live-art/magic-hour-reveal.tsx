@@ -23,16 +23,17 @@ import { useFit, type Subject } from "./use-fit";
 
 // one pass, in seconds. The old page holds; a command bar rises over it, the command is typed and
 // run; the bar drops away as a divider sweeps in from the right with the redesign behind it; the
-// redesign holds, then fades back to the old page for the next pass
+// redesign holds, then the divider sweeps back out the way it came, leaving the old page for the
+// next pass
 const LOOP = 8.6;
-const COMMAND = "/enable-v2-landing-page";
+const COMMAND = "/enable-landing-page-v2";
 const BAR_IN: [number, number] = [1.0, 1.3];
 const TYPING: [number, number] = [1.45, 2.65];
 const ENTER = 2.85;
 const BAR_OUT: [number, number] = [3.0, 3.25];
 const REVEAL: [number, number] = [3.1, 4.7];
-// a quick fade back, so the reset reads as a cut to the next take rather than an undo
-const RESET: [number, number] = [7.8, 8.05];
+// the same sweep run backward, a little quicker, ending as the pass loops
+const RESET: [number, number] = [7.4, 8.6];
 
 const SWEEP = cubicBezier(0.65, 0, 0.35, 1);
 const SETTLE = cubicBezier(0.23, 1, 0.32, 1);
@@ -65,7 +66,7 @@ const typedAt = (time: number) => KEYSTROKES.filter((at) => time >= at).length;
  * @returns The share of the screen, from the right, showing the redesign.
  */
 function revealAt(time: number) {
-  if (time >= RESET[1]) return 0;
+  if (time >= RESET[0]) return 1 - SWEEP(span(time, RESET));
   return SWEEP(span(time, REVEAL));
 }
 
@@ -96,9 +97,9 @@ const MARGIN = { x: 0.03, y: 0.07 };
 
 /**
  * Magic Hour's live art: a laptop on the cover's dark ground showing the old landing page. A
- * command bar rises over it and someone types `/enable-v2-landing-page`; on enter, a glowing
+ * command bar rises over it and someone types `/enable-landing-page-v2`; on enter, a glowing
  * divider sweeps in from the right and leaves the redesign in the old page's place. The redesign
- * holds, fades back, and it plays again. Fills its box; on phones, where the box is taller, the scene is fitted to it. It plays only while at
+ * holds, the divider sweeps back out to the right, and it plays again. Fills its box; on phones, where the box is taller, the scene is fitted to it. It plays only while at
  * least half of it is on screen, and with reduced motion it shows the redesign, still.
  *
  * @param variant - Where it's shown: the case study's hero, or its card on Work.
@@ -164,11 +165,10 @@ export function MagicHourReveal({ variant, label }: LiveArtProps) {
     };
   }, [reduceMotion, inView, t]);
 
-  // the redesign: a sweep in from the right, then a fade back to the old page
+  // the redesign: a sweep in from the right, then back out the same way
   const reveal = useTransform(t, revealAt);
   const revealWidth = useTransform(reveal, (p) => p * screen.width);
   const edgeX = useTransform(reveal, (p) => screen.x + (1 - p) * screen.width);
-  const afterOpacity = useTransform(t, (time) => 1 - span(time, RESET));
   // the divider shows only while it moves, fading in and out at the screen's edges
   const edgeOpacity = useTransform(reveal, (p) =>
     clamp01(Math.min(p * 14, (1 - p) * 14))
@@ -281,12 +281,9 @@ export function MagicHourReveal({ variant, label }: LiveArtProps) {
       <g transform={fit.transform}>
         <MagicHourLaptop x={x} y={y} width={width}>
           <MagicHourScreenshot screen={screen} src={SCREENSHOTS.before} />
-          <motion.g
-            clipPath={`url(#${id.after})`}
-            style={{ opacity: afterOpacity }}
-          >
+          <g clipPath={`url(#${id.after})`}>
             <MagicHourScreenshot screen={screen} src={SCREENSHOTS.after} />
-          </motion.g>
+          </g>
           {/* the divider: a purple glow around a bright hairline, kept on the screen */}
           <motion.g
             style={{ opacity: edgeOpacity }}
