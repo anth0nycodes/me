@@ -1,12 +1,12 @@
 import { CaseStudyCards } from "@/components/case-study/case-study-cards";
-import { PageTransition } from "@/components/page-transition";
+import { CompanyFavicon } from "@/components/home/favicon";
 import { TextLink } from "@/components/ui/text-link";
 import { CASE_STUDIES } from "@/data/case-studies";
 import { DATA } from "@/data/me";
 
 export default function WorkPage() {
   return (
-    <PageTransition>
+    <>
       {/* the top padding matches the sidebar's, so the page label lines up with the name beside it */}
       <div className="flex flex-col gap-16 pt-10 lg:gap-20 lg:pt-40">
         <header className="flex flex-col gap-4">
@@ -24,6 +24,10 @@ export default function WorkPage() {
               <dt className="text-muted-foreground text-xs">Currently</dt>
               <dd className="whitespace-nowrap">
                 Designing @{" "}
+                <CompanyFavicon
+                  href="https://magichour.ai"
+                  className="mr-1 inline-block align-[-2px]"
+                />
                 <TextLink href="https://magichour.ai">Magic Hour</TextLink>
               </dd>
               {/* the job's remote */}
@@ -35,7 +39,15 @@ export default function WorkPage() {
               <dt className="text-muted-foreground text-xs">Previously</dt>
               <dd className="whitespace-nowrap">
                 Engineered @{" "}
+                <CompanyFavicon
+                  href="https://deep24.com"
+                  className="mr-1 inline-block align-[-2px]"
+                />
                 <TextLink href="https://deep24.com">Deep24</TextLink>,{" "}
+                <CompanyFavicon
+                  href="https://magichour.ai"
+                  className="mr-1 inline-block align-[-2px]"
+                />
                 <TextLink href="https://magichour.ai">Magic Hour</TextLink> &
                 more
               </dd>
@@ -55,6 +67,6 @@ export default function WorkPage() {
           <CaseStudyCards posts={CASE_STUDIES} />
         </section>
       </div>
-    </PageTransition>
+    </>
   );
 }

@@ -7,9 +7,9 @@ import { useSound } from "use-sound";
 import { AudioToggle } from "@/components/audio-toggle";
 import { LinksSection } from "@/components/home/links-section";
 import { ThemeToggler } from "@/components/theme-toggler";
+import { HoverNudge, NUDGE_LINK } from "@/components/ui/hover-nudge";
 import { useAudioEnabled } from "@/context/use-audio-enabled";
 import { useHaptics } from "@/hooks/use-haptics";
-import { HoverNudge, NUDGE_LINK } from "@/components/ui/hover-nudge";
 import { NAV_LINKS } from "@/lib/nav-links";
 import { cn } from "@/lib/utils";
 
@@ -37,7 +37,10 @@ export function Sidebar() {
   );
 
   return (
-    <aside className="sticky top-0 z-40 hidden h-dvh flex-col justify-between pt-40 pr-(--rail-gap) pb-10 pl-(--rail-l) [--enter-y:0.375rem] lg:flex">
+    <aside
+      data-route-still
+      className="sticky top-0 z-40 hidden h-dvh flex-col justify-between pt-40 pr-(--rail-gap) pb-10 pl-(--rail-l) [--enter-y:0.375rem] lg:flex"
+    >
       <div className="flex flex-col items-start">
         <nav aria-label="Main" className="enter">
           <ul className="relative flex flex-col gap-0.5 text-sm">

@@ -1,6 +1,5 @@
 import { ReactNode } from "react";
 import { PageFrame } from "@/components/page-frame";
-import { PageTransition } from "@/components/page-transition";
 import { PillNav } from "@/components/pill-nav";
 import { Sidebar } from "@/components/sidebar";
 
@@ -11,9 +10,9 @@ export default function SiteLayout({
   children: ReactNode;
 }>) {
   return (
-    // the whole layout leaves as one when navigating out of it to a case study. Between its own
-    // pages it stays, and only the page inside changes (each page has its own PageTransition)
-    <PageTransition>
+    // between its own pages the frame and sidebar hold still while the page zooms (components/
+    // route-transitions.tsx); out to a case study, it all zooms away as one
+    <>
       <PageFrame />
       <PillNav />
       {/* from lg up: a centered sheet, the sidebar pinned in its first column and the page in the
@@ -22,10 +21,10 @@ export default function SiteLayout({
           holds the contact links too */}
       <div className="mx-auto flex w-full max-w-(--sheet-max) flex-1 flex-col lg:grid lg:grid-cols-[var(--rail-w)_minmax(0,1fr)] lg:items-start">
         <Sidebar />
-        <main className="w-full min-w-0 flex-1 px-6 pt-12 pb-24 lg:min-h-dvh lg:pt-0 lg:pr-(--rail-r) lg:pb-32 lg:pl-0">
+        <main className="w-full min-w-0 flex-1 px-4 pt-12 pb-24 lg:min-h-dvh lg:pt-0 lg:pr-(--rail-r) lg:pb-32 lg:pl-0">
           {children}
         </main>
       </div>
-    </PageTransition>
+    </>
   );
 }

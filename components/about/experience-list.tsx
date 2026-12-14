@@ -1,6 +1,7 @@
 "use client";
 
 import { useSound } from "use-sound";
+import { Favicon } from "@/components/home/favicon";
 import { useAudioEnabled } from "@/context/use-audio-enabled";
 import { DATA } from "@/data/me";
 import { useHaptics } from "@/hooks/use-haptics";
@@ -28,11 +29,20 @@ export function ExperienceList() {
               playHoverSFX();
             }}
           >
-            <div className="flex flex-col gap-0.5">
-              <span className="font-medium">{job.title}</span>
-              <span className="text-muted-foreground capitalize">
-                {job.role}
-              </span>
+            {/* the icon sits beside the company's name, the role under the name */}
+            <div className="flex gap-2.5">
+              <Favicon
+                src={job.favicon}
+                srcDark={"faviconDark" in job ? job.faviconDark : undefined}
+                size={16}
+                className="mt-0.5"
+              />
+              <div className="flex flex-col gap-0.5">
+                <span className="font-medium">{job.title}</span>
+                <span className="text-muted-foreground capitalize">
+                  {job.role}
+                </span>
+              </div>
             </div>
             <span className="text-muted-foreground shrink-0 tabular-nums">
               {job.period}

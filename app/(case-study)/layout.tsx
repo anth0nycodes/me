@@ -1,11 +1,9 @@
 import { ReactNode } from "react";
-import { BackButton } from "@/components/case-study/back-button";
-import { PageTransition } from "@/components/page-transition";
 import { ScrollToTop } from "@/components/scroll-to-top";
 
 /**
- * Reading a case study: no sidebar or frame, just the page full width with a back button pinned to
- * the top left.
+ * Reading a case study: no sidebar or frame, just the page full width. Each case study brings its
+ * own top-level navigation, which needs its name.
  */
 export default function CaseStudyLayout({
   children,
@@ -13,11 +11,9 @@ export default function CaseStudyLayout({
   children: ReactNode;
 }>) {
   return (
-    // leaves as one, back button and all, when heading back to Work
-    <PageTransition>
-      <BackButton />
-      <main className="w-full flex-1 px-6 pb-24">{children}</main>
+    <>
+      <main className="w-full flex-1 px-4 pb-24">{children}</main>
       <ScrollToTop />
-    </PageTransition>
+    </>
   );
 }

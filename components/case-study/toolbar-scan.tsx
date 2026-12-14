@@ -1,6 +1,12 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
 import { Pause, Play, RotateCcw } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { MediaControlButton } from "@/components/ui/media-control-button";
@@ -61,7 +67,16 @@ interface Layout {
 }
 
 // one row of eight, like Tracemark: scanned left to right, found on the sixth look
-const ROW_GLYPHS: Glyph[] = ["pointer", "pencil", "highlighter", "eraser", "line", "text", "square", "download"];
+const ROW_GLYPHS: Glyph[] = [
+  "pointer",
+  "pencil",
+  "highlighter",
+  "eraser",
+  "line",
+  "text",
+  "square",
+  "download",
+];
 const ROW: Layout = {
   label: "One row",
   bar: { x: 26, y: 72, width: 248, height: 36, radius: 18 },
@@ -71,15 +86,31 @@ const ROW: Layout = {
 
 // four by four, like the toolbars I compared against: the eye has no line to follow
 const GRID_GLYPHS: Glyph[] = [
-  "pencil", "square", "circle", "copy",
-  "line", "drop", "eraser", "trash",
-  "download", "highlighter", "text", "pointer",
-  "circle", "square", "line", "copy",
+  "pencil",
+  "square",
+  "circle",
+  "copy",
+  "line",
+  "drop",
+  "eraser",
+  "trash",
+  "download",
+  "highlighter",
+  "text",
+  "pointer",
+  "circle",
+  "square",
+  "line",
+  "copy",
 ];
 const GRID: Layout = {
   label: "Rows and columns",
   bar: { x: 88, y: 28, width: 124, height: 124, radius: 12 },
-  tools: GRID_GLYPHS.map((glyph, i) => ({ glyph, x: 105 + (i % 4) * 30, y: 45 + Math.floor(i / 4) * 30 })),
+  tools: GRID_GLYPHS.map((glyph, i) => ({
+    glyph,
+    x: 105 + (i % 4) * 30,
+    y: 45 + Math.floor(i / 4) * 30,
+  })),
   // (col, row): 0,0 → 3,1 → 1,3 → 2,0 → 0,2 → 3,3 → 1,1 → 3,0 → 0,3 → 1,2 → 3,2 → 2,2
   looks: [0, 7, 13, 2, 8, 15, 5, 3, 12, 9, 11, 10],
 };
@@ -106,7 +137,9 @@ export function ToolbarScan() {
     if (!isVisible || isPaused || prefersReducedMotion) return;
     const id = setInterval(() => {
       setClock(({ tick, cycle }) =>
-        tick + 1 >= TOTAL_STEPS ? { tick: 0, cycle: cycle + 1 } : { tick: tick + 1, cycle },
+        tick + 1 >= TOTAL_STEPS
+          ? { tick: 0, cycle: cycle + 1 }
+          : { tick: tick + 1, cycle }
       );
     }, STEP_MS);
     return () => clearInterval(id);
@@ -148,7 +181,8 @@ export function ToolbarScan() {
         )}
       </div>
       <figcaption className="text-muted-foreground mt-3 text-center text-sm">
-        Looking for the same tool. One row reads in a line; rows and columns make the eye hunt.
+        Looking for the same tool. One row reads in a line; rows and columns
+        make the eye hunt.
       </figcaption>
     </figure>
   );
@@ -181,14 +215,14 @@ function ScanPanel({ layout, tick, cycle, isAnimated }: ScanPanelProps) {
     if (!segment || !isAnimated) return;
     const length = Math.hypot(
       segment.x2.baseVal.value - segment.x1.baseVal.value,
-      segment.y2.baseVal.value - segment.y1.baseVal.value,
+      segment.y2.baseVal.value - segment.y1.baseVal.value
     );
     segment.animate(
       [
         { strokeDasharray: `${length}`, strokeDashoffset: length },
         { strokeDasharray: `${length}`, strokeDashoffset: 0 },
       ],
-      { duration: JUMP_MS, easing: JUMP_EASING },
+      { duration: JUMP_MS, easing: JUMP_EASING }
     );
   }, [step, cycle, isAnimated]);
 
@@ -310,7 +344,11 @@ function LooksLabel({ count, isFound }: { count: number; isFound: boolean }) {
     <span className="relative inline-flex overflow-hidden tabular-nums">
       <AnimatePresence mode="popLayout" initial={false}>
         {isFound ? (
-          <motion.span key="found" className="text-foreground inline-flex gap-[0.25em]" {...SLIDE}>
+          <motion.span
+            key="found"
+            className="text-foreground inline-flex gap-[0.25em]"
+            {...SLIDE}
+          >
             Found in {looks}
           </motion.span>
         ) : (

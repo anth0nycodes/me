@@ -1,6 +1,5 @@
 import { Metadata } from "next";
 import { CaseStudyCards } from "@/components/case-study/case-study-cards";
-import { PageTransition } from "@/components/page-transition";
 import { CASE_STUDIES } from "@/data/case-studies";
 
 export const metadata: Metadata = {
@@ -11,7 +10,7 @@ export const metadata: Metadata = {
 
 export default async function CaseStudiesPage() {
   return (
-    <PageTransition>
+    <>
       <section
         data-case-studies
         className="flex max-w-5xl flex-col gap-10 pt-10 lg:pt-40"
@@ -23,6 +22,6 @@ export default async function CaseStudiesPage() {
           <CaseStudyCards posts={CASE_STUDIES} />
         </div>
       </section>
-    </PageTransition>
+    </>
   );
 }

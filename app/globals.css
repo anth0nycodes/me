@@ -28,7 +28,6 @@
   --rail-w: calc(var(--rail-l) + var(--rail-nav) + var(--rail-gap));
   --rail-r: 2.5rem;
   /* the strip outside the sheet, a shade off the page so the sheet reads as a sheet */
-  --field: oklch(0.975 0 0);
   /* one colour per route, shared by the home nav links */
   --route-projects: #6a76e3;
   --route-craft: #e0457b;
@@ -86,7 +85,6 @@
   /* tinted rather than white so it stays visible on the light craft surfaces (bg-foreground) */
   --selection: #8b95f066;
   --separator: #222222;
-  --field: oklch(0.145 0 0);
   --background: oklch(0.1684 0 0); /* #0f0f0f */
   --foreground: oklch(0.985 0 0);
   --card: oklch(0.205 0 0);
@@ -134,6 +132,15 @@
   }
 }
 
+/* the body and heading fonts: Geist to read, Fraunces for headings. Fraunces sits at its regular
+   weight, with looser letter-spacing than the tight tracking Geist's titles use */
+:root {
+  --font-body: var(--font-geist-sans);
+  --font-heading: var(--font-fraunces);
+  --heading-weight: 400;
+  --heading-tracking: -0.01em;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -154,7 +161,7 @@
   --color-ring: var(--ring);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-body);
   --font-serif: "Times New Roman", Times, serif;
   --font-mono: var(--font-geist-mono);
   --font-minecraft: var(--font-minecraft);
@@ -202,9 +209,9 @@
   }
 }
 
-/* view transitions. The root snapshot never animates on its own: a page change swaps it at once,
-   and only the parts named below move. The theme toggle is the exception, wiping the new theme down
-   over the old (components/theme-toggler.tsx marks its transition with data-theme-transition) */
+/* view transitions. The root snapshot doesn't animate by default: page changes and the theme toggle
+   each give it their own motion below. The toggle wipes the new theme down over the old
+   (components/theme-toggler.tsx marks its transition with data-theme-transition) */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
@@ -228,10 +235,64 @@ html[data-theme-transition]::view-transition-new(root) {
   pointer-events: none;
 }
 
-/* page changes (components/page-transition.tsx): the old page lifts away fast, so it's gone by the
-   time the new one has risen into place with its own entrance (.enter below) */
-::view-transition-old(.page-exit) {
-  animation: page-exit 160ms cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+/* page changes (components/route-transitions.tsx tags each forwards or backwards): the whole old
+   page pushes in past the camera, zooming up as it blurs and fades, while the new one comes into
+   focus from just as close. Heading back runs it in reverse, the old page on top as it eases back
+   out. The two blend additively so the crossfade doesn't dip darker in the middle */
+:root:active-view-transition-type(forwards, backwards) {
+  &::view-transition-old(root),
+  &::view-transition-new(root) {
+    mix-blend-mode: plus-lighter;
+    animation-duration: 800ms;
+    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    animation-fill-mode: both;
+  }
+}
+
+:root:active-view-transition-type(forwards) {
+  &::view-transition-old(root) {
+    animation-name: zoom-blur-out;
+  }
+  &::view-transition-new(root) {
+    animation-name: zoom-blur-in;
+  }
+}
+
+:root:active-view-transition-type(backwards) {
+  &::view-transition-old(root) {
+    z-index: 1;
+    animation-name: zoom-blur-in;
+    animation-direction: reverse;
+  }
+  &::view-transition-new(root) {
+    animation-name: zoom-blur-out;
+    animation-direction: reverse;
+  }
+}
+
+@keyframes zoom-blur-out {
+  to {
+    opacity: 0;
+    scale: 1.13;
+    filter: blur(16px);
+  }
+}
+
+@keyframes zoom-blur-in {
+  from {
+    opacity: 0;
+    scale: 1.09;
+    filter: blur(16px);
+  }
+}
+
+/* between Work and About: the old page lifts away fast, so it's gone by the time the new one has
+   risen into place with its own entrance (.enter below), and the sidebar holds still above both */
+:root:active-view-transition-type(route-within) {
+  &::view-transition-old(root) {
+    z-index: 1;
+    animation: page-exit 160ms cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+  }
 }
 
 @keyframes page-exit {
@@ -241,16 +302,41 @@ html[data-theme-transition]::view-transition-new(root) {
   }
 }
 
-/* the sidebar holds still between Work and About, above the content changing beside it */
-::view-transition-group(.page-exit) {
-  z-index: 1;
+:root:active-view-transition-type(route-within) [data-route-still] {
+  view-transition-name: route-still;
+}
+
+::view-transition-group(route-still) {
+  z-index: 2;
+  animation: none;
+}
+
+::view-transition-old(route-still) {
+  display: none;
+}
+
+::view-transition-new(route-still) {
+  animation: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
   html[data-theme-transition]::view-transition-new(root) {
     animation: none !important;
   }
-  ::view-transition-old(.page-exit) {
+  /* a plain crossfade between the pages instead of the zoom */
+  :root:active-view-transition-type(forwards, backwards) {
+    &::view-transition-old(root),
+    &::view-transition-new(root) {
+      animation-name: page-fade-in;
+      animation-duration: 300ms;
+      animation-timing-function: ease;
+      animation-direction: normal;
+    }
+    &::view-transition-old(root) {
+      animation-direction: reverse;
+    }
+  }
+  :root:active-view-transition-type(route-within)::view-transition-old(root) {
     animation: page-fade-out 150ms ease both;
   }
 }
@@ -277,14 +363,14 @@ html[data-theme-transition]::view-transition-new(root) {
   animation-delay: calc(80ms + var(--enter-index, 0) * 70ms);
 }
 
-@keyframes page-fade-in {
-  from {
+@keyframes page-fade-out {
+  to {
     opacity: 0;
   }
 }
 
-@keyframes page-fade-out {
-  to {
+@keyframes page-fade-in {
+  from {
     opacity: 0;
   }
 }
@@ -376,7 +462,25 @@ html[data-theme-transition]::view-transition-new(root) {
 
 .case-study-article > :is(h3, h4, h5) {
   font-weight: 500;
-  letter-spacing: -0.02em;
+  letter-spacing: var(--heading-tracking);
+}
+
+/* headings: page titles, case study titles, and the case study navigation's name */
+h1,
+.case-study-article > :is(h3, h4, h5),
+.font-heading {
+  font-family: var(--font-heading);
+  font-weight: var(--heading-weight);
+}
+
+h1,
+.font-heading {
+  letter-spacing: var(--heading-tracking);
+}
+
+/* a jump to a section from the contents leaves its heading clear of the navigation across the top */
+.case-study-article > :is(h2, h3, h4, h5) {
+  scroll-margin-top: 6rem;
 }
 
 .case-study-article > h3 {
