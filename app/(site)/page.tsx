@@ -30,10 +30,6 @@ export default function WorkPage() {
                 />
                 <TextLink href="https://magichour.ai">Magic Hour</TextLink>
               </dd>
-              {/* the job's remote */}
-              <dd className="text-muted-foreground whitespace-nowrap">
-                From my bedroom
-              </dd>
             </div>
             <div className="flex flex-col gap-1">
               <dt className="text-muted-foreground text-xs">Previously</dt>
@@ -50,10 +46,6 @@ export default function WorkPage() {
                 />
                 <TextLink href="https://magichour.ai">Magic Hour</TextLink> &
                 more
-              </dd>
-              {/* a second line, like the one under Currently */}
-              <dd className="text-muted-foreground whitespace-nowrap">
-                Before I switched to design
               </dd>
             </div>
           </dl>

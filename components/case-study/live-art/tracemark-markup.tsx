@@ -28,11 +28,11 @@ type Ease = (p: number) => number;
 
 // one pass of the animation, in seconds. Everything below is timed against a single clock that
 // runs 0 → LOOP and wraps, so the whole scene stays in step and pauses as one
-const LOOP = 23;
+const LOOP = 24.9;
 // the moment everything is drawn and the cursor has gone: what reduced motion shows
-const FINISHED = 20.8;
-// the finished markup fades out before the next pass, and the pen goes back to blue with it
-const CLEAR: [number, number] = [21.8, 22.3];
+const FINISHED = 22.7;
+// the finished markup fades out before the next pass, and the color goes back to yellow with it
+const CLEAR: [number, number] = [23.7, 24.2];
 
 // the curves. A hand moving a mouse gets going fast and spends most of the move settling in; a
 // long reach overshoots a touch and comes back
@@ -57,6 +57,8 @@ const HUE_Y = HUE_SLIDER.y + HUE_SLIDER.height / 2;
 // the pen's colors, as hue, saturation and lightness so a drag on the hue slider can pass through
 // the colors in between
 type Hsl = readonly [number, number, number];
+// the color to start: the highlighter's own yellow (MARKUP.highlight.fill)
+const YELLOW: Hsl = [51, 100, 70];
 const BLUE: Hsl = [210, 68, 56];
 const RED: Hsl = [2, 68, 58];
 const GREEN: Hsl = [113, 53, 49];
@@ -78,7 +80,8 @@ const NOTE_AT = {
   ],
 } satisfies Record<string, Point>;
 
-type Mark = "highlight" | "arrow" | "redHue" | "frame" | "greenHue" | "check";
+type Mark =
+  "highlight" | "blueHue" | "arrow" | "redHue" | "frame" | "greenHue" | "check";
 
 // the cursor's path through one pass. Each step starts where the last one ended and is one of:
 // a move (an arc, eased like a hand), a drag that draws a mark (`mark` names it, and the mark's
@@ -103,99 +106,111 @@ const STEPS: Step[] = [
     mark: "highlight",
     ease: EASE.highlight,
   },
-  // the pen, in blue: the arrow
-  { start: 2.95, end: 3.55, to: AT.pencil },
-  { start: 3.8, end: 4.4, to: [764, 244] },
+  // blue, from the swatch's color picker: drag the hue from the highlighter's yellow to blue
+  { start: 2.95, end: 3.45, to: AT.swatch },
+  { start: 3.7, end: 4.05, to: [hueX(YELLOW[0]), HUE_Y] },
   {
-    start: 4.5,
-    end: 5.35,
+    start: 4.15,
+    end: 4.75,
+    to: [hueX(BLUE[0]), HUE_Y],
+    mark: "blueHue",
+    ease: EASE.hue,
+  },
+  // the pen (the click closes the picker), in blue: the arrow
+  { start: 4.85, end: 5.45, to: AT.pencil },
+  { start: 5.7, end: 6.3, to: [764, 244] },
+  {
+    start: 6.4,
+    end: 7.25,
     to: [670, 298],
     mark: "arrow",
     trace: "arrow",
     ease: EASE.arrow,
   },
   // the text tool: click above the arrow, step aside, type "I like this!"
-  { start: 5.55, end: 6.1, to: AT.text },
-  { start: 6.35, end: 6.85, to: NOTE_AT.like },
-  { start: 7.0, end: 7.35, to: [NOTE_AT.like[0] + 16, NOTE_AT.like[1] + 26] },
+  { start: 7.45, end: 8, to: AT.text },
+  { start: 8.25, end: 8.75, to: NOTE_AT.like },
+  { start: 8.9, end: 9.25, to: [NOTE_AT.like[0] + 16, NOTE_AT.like[1] + 26] },
   // red, from the swatch's color picker: drag the hue down to red
-  { start: 8.3, end: 8.85, to: AT.swatch },
-  { start: 9.1, end: 9.45, to: [hueX(BLUE[0]), HUE_Y] },
+  { start: 10.2, end: 10.75, to: AT.swatch },
+  { start: 11, end: 11.35, to: [hueX(BLUE[0]), HUE_Y] },
   {
-    start: 9.55,
-    end: 10.15,
+    start: 11.45,
+    end: 12.05,
     to: [hueX(RED[0]), HUE_Y],
     mark: "redHue",
     ease: EASE.hue,
   },
   // the frame tool (the click closes the picker), then a frame around View work
-  { start: 10.35, end: 10.85, to: AT.rectangle },
-  { start: 11.1, end: 11.65, to: [MARKUP.box.x, MARKUP.box.y] },
+  { start: 12.25, end: 12.75, to: AT.rectangle },
+  { start: 13, end: 13.55, to: [MARKUP.box.x, MARKUP.box.y] },
   {
-    start: 11.75,
-    end: 12.35,
+    start: 13.65,
+    end: 14.25,
     to: [MARKUP.box.x + MARKUP.box.width, MARKUP.box.y + MARKUP.box.height],
     mark: "frame",
     ease: EASE.frame,
   },
   // the text tool again, now red: "make it bigger?"
-  { start: 12.55, end: 13.1, to: AT.text },
-  { start: 13.35, end: 13.85, to: NOTE_AT.bigger },
+  { start: 14.45, end: 15, to: AT.text },
+  { start: 15.25, end: 15.75, to: NOTE_AT.bigger },
   {
-    start: 14.0,
-    end: 14.35,
+    start: 15.9,
+    end: 16.25,
     to: [NOTE_AT.bigger[0] + 16, NOTE_AT.bigger[1] + 24],
   },
   // green, the same way
-  { start: 15.45, end: 15.95, to: AT.swatch },
-  { start: 16.2, end: 16.55, to: [hueX(RED[0]), HUE_Y] },
+  { start: 17.35, end: 17.85, to: AT.swatch },
+  { start: 18.1, end: 18.45, to: [hueX(RED[0]), HUE_Y] },
   {
-    start: 16.65,
-    end: 17.15,
+    start: 18.55,
+    end: 19.05,
     to: [hueX(GREEN[0]), HUE_Y],
     mark: "greenHue",
     ease: EASE.hue,
   },
   // the pen (the click closes the picker), the check, then away
-  { start: 17.35, end: 17.85, to: AT.pencil },
-  { start: 18.1, end: 18.6, to: [834, 432] },
+  { start: 19.25, end: 19.75, to: AT.pencil },
+  { start: 20, end: 20.5, to: [834, 432] },
   {
-    start: 18.65,
-    end: 19.1,
+    start: 20.55,
+    end: 21,
     to: [893, 406.5],
     mark: "check",
     trace: "check",
     ease: EASE.check,
   },
-  { start: 19.4, end: 20.1, to: CURSOR_REST },
+  { start: 21.3, end: 22, to: CURSOR_REST },
 ];
-const CURSOR_FADE = [0, 0.25, 20.1, 20.5];
+const CURSOR_FADE = [0, 0.25, 22, 22.4];
 
 // the clicks: when, and the tool each one picks, if any
 const CLICKS: { at: number; tool?: number }[] = [
   { at: 1.1, tool: TOOL_Y.highlighter },
-  { at: 3.65, tool: TOOL_Y.pencil },
-  { at: 6.2, tool: TOOL_Y.text },
-  { at: 6.95 },
-  { at: 8.95 },
-  { at: 10.95, tool: TOOL_Y.rectangle },
-  { at: 13.2, tool: TOOL_Y.text },
-  { at: 13.95 },
-  { at: 16.05 },
-  { at: 17.95, tool: TOOL_Y.pencil },
+  { at: 3.55 },
+  { at: 5.55, tool: TOOL_Y.pencil },
+  { at: 8.1, tool: TOOL_Y.text },
+  { at: 8.85 },
+  { at: 10.85 },
+  { at: 12.85, tool: TOOL_Y.rectangle },
+  { at: 15.1, tool: TOOL_Y.text },
+  { at: 15.85 },
+  { at: 17.95 },
+  { at: 19.85, tool: TOOL_Y.pencil },
 ];
 // when the picker is open
 const PICKER_OPEN: [number, number][] = [
-  [8.95, 10.95],
-  [16.05, 17.95],
+  [3.55, 5.55],
+  [10.85, 12.85],
+  [17.95, 19.85],
 ];
 
 // the typing: when each note's text box opens (its caret appears), when the typing starts and
 // ends, and when the box closes (the next click elsewhere)
 type Typing = { open: number; start: number; end: number; close: number };
 const TYPING: Record<"like" | "bigger", Typing> = {
-  like: { open: 6.95, start: 7.25, end: 8.05, close: 8.95 },
-  bigger: { open: 13.95, start: 14.25, end: 15.25, close: 16.05 },
+  like: { open: 8.85, start: 9.15, end: 9.95, close: 10.85 },
+  bigger: { open: 15.85, start: 16.15, end: 17.15, close: 17.95 },
 };
 // a typist's rhythm: the gaps between keystrokes vary, longer at word breaks
 const RHYTHM = [1, 0.7, 1.3, 0.9, 1.1, 0.8, 1.5, 0.9, 1.2, 0.75, 1.05, 1.35];
@@ -292,13 +307,15 @@ function hex([h, s, l]: Hsl) {
   return `#${channel(0)}${channel(8)}${channel(4)}`.toUpperCase();
 }
 
-// the pen's color at a moment: blue, dragged to red, then to green, and back to blue as the pass
-// clears
+// the color in hand at a moment, as the swatch shows it: the highlighter's yellow to start,
+// dragged to blue for the pen, then to red, then to green, and back to yellow as the pass clears
 function penColor(time: number): Hsl {
-  if (time >= CLEAR[1]) return BLUE;
+  if (time >= CLEAR[1]) return YELLOW;
   const green = progress(stepFor("greenHue"), time);
   if (green > 0) return mixHsl(RED, GREEN, green);
-  return mixHsl(BLUE, RED, progress(stepFor("redHue"), time));
+  const red = progress(stepFor("redHue"), time);
+  if (red > 0) return mixHsl(BLUE, RED, red);
+  return mixHsl(YELLOW, BLUE, progress(stepFor("blueHue"), time));
 }
 
 // how the scene sits in each place it's shown, from sm up: the hero's 5:2 band, the window scaled

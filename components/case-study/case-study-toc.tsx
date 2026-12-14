@@ -26,6 +26,9 @@ export function CaseStudyToc({ headings }: CaseStudyTocProps) {
   const [hasFocus, setHasFocus] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
   const itemRefs = useRef<(HTMLLIElement | null)[]>([]);
+  // the section last picked from the list: it stays the active one after the jump, even when it's
+  // short enough that the next heading also passes the line, until the reader scrolls themselves
+  const pickedRef = useRef<number | null>(null);
   const indicatorRef = useRef<HTMLSpanElement>(null);
   const previousIndexRef = useRef(-1);
 
@@ -51,7 +54,7 @@ export function CaseStudyToc({ headings }: CaseStudyTocProps) {
           if (element.getBoundingClientRect().top <= line) index = i;
         });
       }
-      setActiveIndex(index);
+      setActiveIndex(pickedRef.current ?? index);
     }
 
     function scheduleUpdate() {
@@ -59,13 +62,26 @@ export function CaseStudyToc({ headings }: CaseStudyTocProps) {
     }
 
     update();
+    // the reader's own scrolling hands the choice back to the line
+    function release() {
+      if (pickedRef.current === null) return;
+      pickedRef.current = null;
+      scheduleUpdate();
+    }
+
     window.addEventListener("scroll", scheduleUpdate, { passive: true });
     window.addEventListener("resize", scheduleUpdate);
+    window.addEventListener("wheel", release, { passive: true });
+    window.addEventListener("touchmove", release, { passive: true });
+    window.addEventListener("keydown", release);
 
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", scheduleUpdate);
       window.removeEventListener("resize", scheduleUpdate);
+      window.removeEventListener("wheel", release);
+      window.removeEventListener("touchmove", release);
+      window.removeEventListener("keydown", release);
     };
   }, [headings]);
 
@@ -134,6 +150,10 @@ export function CaseStudyToc({ headings }: CaseStudyTocProps) {
           >
             <a
               href={`#${id}`}
+              onClick={() => {
+                pickedRef.current = i;
+                setActiveIndex(i);
+              }}
               aria-current={i === activeIndex ? "true" : undefined}
               className="text-muted-foreground hover:text-foreground aria-[current=true]:text-foreground block text-sm transition-colors duration-150"
             >
