@@ -9,8 +9,19 @@ import { useHaptics } from "@/hooks/use-haptics";
 /**
  * An underlined link inside running text, with the hover tick. Paths starting with "/" stay in the
  * site; anything else opens in a new tab.
+ *
+ * @param underline - "always", or "hover" to show the underline only on hover and keyboard focus
+ *   (company names, which read as names first and links second).
  */
-export function TextLink({ href, children }: { href: string; children: ReactNode }) {
+export function TextLink({
+  href,
+  children,
+  underline = "always",
+}: {
+  href: string;
+  children: ReactNode;
+  underline?: "always" | "hover";
+}) {
   const { trigger } = useHaptics();
   const { audioEnabled } = useAudioEnabled();
   const [playHoverSFX] = useSound("/audio/hover-tick.wav", {
@@ -23,7 +34,10 @@ export function TextLink({ href, children }: { href: string; children: ReactNode
     playHoverSFX();
   }
 
-  const className = "underline underline-offset-4";
+  const className =
+    underline === "hover"
+      ? "underline decoration-transparent underline-offset-4 transition-[text-decoration-color] duration-150 hover:decoration-current focus-visible:decoration-current"
+      : "underline underline-offset-4";
 
   if (href.startsWith("/")) {
     return (
