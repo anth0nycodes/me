@@ -21,7 +21,7 @@ export function ScrollReveal({ selector }: { selector: string }) {
     if (prefersReducedMotion) return;
 
     const below = [...document.querySelectorAll<HTMLElement>(selector)].filter(
-      (element) => element.getBoundingClientRect().top > window.innerHeight,
+      (element) => element.getBoundingClientRect().top > window.innerHeight
     );
     for (const element of below) element.dataset.reveal = "pending";
 
@@ -33,7 +33,7 @@ export function ScrollReveal({ selector }: { selector: string }) {
           observer.unobserve(entry.target);
         }
       },
-      { rootMargin: ROOT_MARGIN },
+      { rootMargin: ROOT_MARGIN }
     );
     for (const element of below) observer.observe(element);
 

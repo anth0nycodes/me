@@ -6,8 +6,9 @@ export async function TracemarkUserCount() {
   return (
     <p>
       Tracemark currently has a total of{" "}
-      <strong>{total.toLocaleString("en-US")} users</strong> ({chrome.toLocaleString("en-US")} on
-      Chrome, {firefox.toLocaleString("en-US")} on Firefox).
+      <strong>{total.toLocaleString("en-US")} users</strong> (
+      {chrome.toLocaleString("en-US")} on Chrome,{" "}
+      {firefox.toLocaleString("en-US")} on Firefox).
     </p>
   );
 }

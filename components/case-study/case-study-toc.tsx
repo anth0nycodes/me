@@ -1,6 +1,12 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
 import type { CaseStudyHeading } from "@/data/case-studies";
 import { cn } from "@/lib/utils";
 
@@ -9,30 +15,19 @@ const ACTIVE_LINE_RATIO = 0.35;
 
 interface CaseStudyTocProps {
   headings: CaseStudyHeading[];
-  // the title and details block; the list shows once it has scrolled off the top
-  triggerId: string;
 }
 
-export function CaseStudyToc({ headings, triggerId }: CaseStudyTocProps) {
-  const [isShown, setIsShown] = useState(false);
+/**
+ * The case study's contents, beside the article from lg up. It shows once the first section is
+ * being read (its heading has passed the active line), so it doesn't repeat the title and details
+ * above it, and a jump to the first section from the contents never hides it.
+ */
+export function CaseStudyToc({ headings }: CaseStudyTocProps) {
   const [hasFocus, setHasFocus] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
   const itemRefs = useRef<(HTMLLIElement | null)[]>([]);
   const indicatorRef = useRef<HTMLSpanElement>(null);
   const previousIndexRef = useRef(-1);
-
-  // show the list only after the title and details are gone, so it doesn't repeat them
-  useEffect(() => {
-    const trigger = document.getElementById(triggerId);
-    if (!trigger) return;
-
-    const observer = new IntersectionObserver(([entry]) => {
-      setIsShown(!entry.isIntersecting && entry.boundingClientRect.bottom <= 0);
-    });
-    observer.observe(trigger);
-
-    return () => observer.disconnect();
-  }, [triggerId]);
 
   // the active section is the last heading above the active line; at the very bottom it's the last
   // one, since a short final section may never reach the line
@@ -45,7 +40,8 @@ export function CaseStudyToc({ headings, triggerId }: CaseStudyTocProps) {
     function update() {
       frame = 0;
       const { innerHeight, scrollY } = window;
-      const isAtBottom = innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
+      const isAtBottom =
+        innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
       let index = -1;
       if (isAtBottom) {
         index = elements.length - 1;
@@ -82,7 +78,8 @@ export function CaseStudyToc({ headings, triggerId }: CaseStudyTocProps) {
 
     // center on the first line, so it stays put when a long title wraps to two
     const link = item.firstElementChild ?? item;
-    const y = item.offsetTop + parseFloat(getComputedStyle(link).lineHeight) / 2;
+    const y =
+      item.offsetTop + parseFloat(getComputedStyle(link).lineHeight) / 2;
     if (previousIndexRef.current === -1) {
       indicator.style.transition = "none";
       indicator.style.transform = `translateY(${y}px)`;
@@ -98,14 +95,15 @@ export function CaseStudyToc({ headings, triggerId }: CaseStudyTocProps) {
   if (headings.length === 0) return null;
 
   // tabbing into the list reveals it too, so a link is never focused while invisible
-  const isVisible = isShown || hasFocus;
+  const isVisible = activeIndex !== -1 || hasFocus;
 
   return (
     <nav
       aria-label="Sections of this case study"
       onFocus={() => setHasFocus(true)}
       onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setHasFocus(false);
+        if (!event.currentTarget.contains(event.relatedTarget))
+          setHasFocus(false);
       }}
       className="relative"
     >
@@ -115,7 +113,7 @@ export function CaseStudyToc({ headings, triggerId }: CaseStudyTocProps) {
         aria-hidden="true"
         className={cn(
           "bg-foreground absolute top-0 -left-4 h-px w-2 -translate-y-1/2 transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none",
-          isVisible && activeIndex !== -1 ? "opacity-100" : "opacity-0",
+          isVisible && activeIndex !== -1 ? "opacity-100" : "opacity-0"
         )}
       />
       <ul className="flex flex-col gap-2">
@@ -131,7 +129,7 @@ export function CaseStudyToc({ headings, triggerId }: CaseStudyTocProps) {
               "transition-[opacity,translate]",
               isVisible
                 ? "translate-x-0 opacity-100 delay-[calc(var(--i)*35ms)] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]"
-                : "pointer-events-none opacity-0 duration-150 ease-out motion-safe:-translate-x-1",
+                : "pointer-events-none opacity-0 duration-150 ease-out motion-safe:-translate-x-1"
             )}
           >
             <a

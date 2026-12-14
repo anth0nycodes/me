@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Fraunces, Geist, Geist_Mono } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import { ReactNode } from "react";
+import { RouteTransitions } from "@/components/route-transitions";
 import { SmoothScroll } from "@/components/smooth-scroll";
 import { ThemeProvider } from "@/components/theme-provider";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -12,6 +13,12 @@ import { cn } from "@/lib/utils";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
+  subsets: ["latin"],
+});
+
+// headings: page titles, case study titles and subheadings
+const fraunces = Fraunces({
+  variable: "--font-fraunces",
   subsets: ["latin"],
 });
 
@@ -82,7 +89,12 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={cn("font-sans", geistSans.variable, geistMono.variable)}
+      className={cn(
+        "font-sans",
+        geistSans.variable,
+        geistMono.variable,
+        fraunces.variable
+      )}
     >
       <body className="bg-background flex min-h-screen w-full flex-col font-sans antialiased selection:bg-(--selection)">
         <AudioProvider>
@@ -97,6 +109,7 @@ export default function RootLayout({
               {children}
             </TooltipProvider>
             <SmoothScroll />
+            <RouteTransitions />
             <Analytics />
           </ThemeProvider>
         </AudioProvider>

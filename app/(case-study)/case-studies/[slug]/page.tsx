@@ -3,9 +3,10 @@ import { Metadata } from "next";
 import { getImageProps } from "next/image";
 import { notFound } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
+import { CaseStudyNav } from "@/components/case-study/case-study-nav";
 import { CaseStudyToc } from "@/components/case-study/case-study-toc";
+import { CASE_STUDY_LIVE_ART } from "@/components/case-study/live-art";
 import { ScrollReveal } from "@/components/case-study/scroll-reveal";
-import { PageTransition } from "@/components/page-transition";
 import {
   CASE_STUDIES,
   getCaseStudy,
@@ -82,6 +83,7 @@ export default async function CaseStudyPostPage({
   }
   const { Component: CaseStudy, metadata } = post;
   const headings = getCaseStudyHeadings(slug);
+  const LiveArt = CASE_STUDY_LIVE_ART[slug]?.Art;
   // getImageProps ignores `priority`, so fetchPriority keeps the hero loading first
   const heroImage =
     metadata.hero &&
@@ -128,7 +130,12 @@ export default async function CaseStudyPostPage({
   ].filter((detail) => Boolean(detail.value));
 
   return (
-    <PageTransition>
+    <>
+      {/* the short name: the title up to any colon ("Tracemark", "Magic Hour Landing Page") */}
+      <CaseStudyNav
+        title={metadata.title.split(":")[0].trim()}
+        shortTitle={metadata.name}
+      />
       {/* data-case-study widens the root layout's main column for this page */}
       <section id="case-studies" data-case-study>
         <script
@@ -154,29 +161,42 @@ export default async function CaseStudyPostPage({
           }}
         />
         {/* full-bleed visual preview. The negative margin cancels the body's side padding so the band
-          runs edge to edge. Inside it, every case study gets the same 5:2 box: it grows with the
-          screen up to 34.25rem tall, then stops and lets the band's background fill the sides. The
-          image covers the box, so it is never squashed or letterboxed; make hero art 5:2 (e.g.
-          1400×560) and nothing gets cropped either */}
+          runs edge to edge. Inside it, every case study gets the same box: 4:3 and full width on
+          phones, where 5:2 would be a sliver; from sm up 5:2, growing with the screen up to 34.25rem
+          tall, then stopping and letting the band's background fill the sides. Live art fits itself
+          to the box; an image covers it, so it is never squashed or letterboxed (make hero art 5:2,
+          e.g. 1400×560, and nothing gets cropped from sm up) */}
         <div
           aria-hidden={metadata.hero ? undefined : true}
-          className="bg-muted enter-fade -mx-6"
+          className="bg-muted enter-fade -mx-4"
           style={{ background: metadata.hero?.background }}
         >
-          <div className="relative mx-auto aspect-[5/2] h-[min(40vw,34.25rem)] max-w-full">
-            {heroImage && (
-              // art direction: a tighter crop from lg up when the case study has one, the original
-              // below that. Both still go through Next's optimizer via getImageProps
-              <picture>
-                {heroDesktopSrcSet && (
-                  <source
-                    media="(min-width: 1024px)"
-                    srcSet={heroDesktopSrcSet}
-                    sizes={HERO_SIZES}
-                  />
-                )}
-                <img {...heroImage} alt={metadata.hero?.alt ?? ""} />
-              </picture>
+          <div
+            className={cn(
+              "relative mx-auto aspect-[4/3] w-full max-w-full sm:aspect-[5/2] sm:h-[min(40vw,34.25rem)] sm:w-auto",
+              // live art runs the band's full width, and on up behind the navigation across the
+              // top, 4rem taller than the box would be, its scene starting below that
+              LiveArt &&
+                "aspect-auto h-[calc(75vw+4rem)] [--fit-top:64px] sm:aspect-auto sm:h-[calc(min(40vw,34.25rem)+4rem)] sm:w-full"
+            )}
+          >
+            {LiveArt ? (
+              <LiveArt variant="hero" label={metadata.hero?.alt} />
+            ) : (
+              heroImage && (
+                // art direction: a tighter crop from lg up when the case study has one, the original
+                // below that. Both still go through Next's optimizer via getImageProps
+                <picture>
+                  {heroDesktopSrcSet && (
+                    <source
+                      media="(min-width: 1024px)"
+                      srcSet={heroDesktopSrcSet}
+                      sizes={HERO_SIZES}
+                    />
+                  )}
+                  <img {...heroImage} alt={metadata.hero?.alt ?? ""} />
+                </picture>
+              )
             )}
           </div>
         </div>
@@ -187,7 +207,7 @@ export default async function CaseStudyPostPage({
           {/* the sticky box is a full viewport tall, so the list sits centered on screen */}
           <aside className="hidden lg:block">
             <div className="sticky top-0 flex h-dvh items-center">
-              <CaseStudyToc headings={headings} triggerId={DETAILS_ID} />
+              <CaseStudyToc headings={headings} />
             </div>
           </aside>
           <div className="mx-auto w-full max-w-7xl min-w-0">
@@ -224,7 +244,7 @@ export default async function CaseStudyPostPage({
           </div>
         </div>
       </section>
-    </PageTransition>
+    </>
   );
 }
 

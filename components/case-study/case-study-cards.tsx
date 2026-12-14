@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useSound } from "use-sound";
+import { CASE_STUDY_LIVE_ART } from "@/components/case-study/live-art";
 import { ScrollReveal } from "@/components/case-study/scroll-reveal";
 import { useViewCursor } from "@/components/case-study/view-cursor";
 import { useAudioEnabled } from "@/context/use-audio-enabled";
@@ -66,10 +67,15 @@ function CaseStudyCard({
   const { slug, metadata } = post;
   const { hero } = metadata;
   const viewCursor = useViewCursor();
-  // the 16:9 cover art fills the card; without one, the hero image is fitted whole on its own
-  // background
+  // the card is 4:3 on phones and 16:9 from sm up. Live art fits itself to the taller phone box;
+  // the 16:9 cover art covers it, trimmed at the sides on phones; without either, the hero image is
+  // fitted whole on its own background
   const cover = metadata.cover;
   const art = cover ?? hero?.src ?? metadata.image;
+  // animated art plays in place of the still; on a light ground the caption goes dark
+  const live = CASE_STUDY_LIVE_ART[slug];
+  const LiveArt = live?.Art;
+  const lightGround = live?.ground === "light";
   // the year the work wrapped up: the last one in the timeline
   const year = metadata.timeline?.match(/\d{4}/g)?.at(-1);
   const name = metadata.name ?? metadata.title;
@@ -86,39 +92,64 @@ function CaseStudyCard({
       <div
         {...viewCursor.handlers}
         className={cn(
-          "ring-border relative aspect-video overflow-hidden ring-1",
+          "ring-border relative aspect-[4/3] overflow-hidden ring-1 sm:aspect-video",
           viewCursor.active && "cursor-none"
         )}
         style={{ background: hero?.background }}
       >
-        {art && (
-          // decorative here: the title and the caption name the case study
-          <Image
-            src={art}
-            alt=""
-            fill
-            sizes={COVER_SIZES}
-            loading={eager ? "eager" : "lazy"}
-            className={cn(
-              "transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-[1.015] motion-reduce:transition-none",
-              cover ? "object-cover" : "object-contain"
-            )}
-          />
+        {LiveArt ? (
+          // decorative here too
+          <div className="absolute inset-0">
+            <LiveArt variant="card" />
+          </div>
+        ) : (
+          art && (
+            // decorative here: the title and the caption name the case study
+            <Image
+              src={art}
+              alt=""
+              fill
+              sizes={COVER_SIZES}
+              loading={eager ? "eager" : "lazy"}
+              className={cover ? "object-cover" : "object-contain"}
+            />
+          )
         )}
         {/* from sm up, the caption sits on the art along its bottom: name and role on the left,
             year and tagline on the right. The art leaves that strip quiet, and a faint shade keeps
-            the white text legible on any art */}
-        <div className="absolute inset-x-0 bottom-0 hidden items-end justify-between gap-6 bg-linear-to-t from-black/25 to-transparent px-5 pt-10 pb-4 text-sm leading-snug text-white sm:flex">
+            the text legible: white on a dark shade, or dark on a light one over light live art */}
+        <div
+          className={cn(
+            "absolute inset-x-0 bottom-0 hidden items-end justify-between gap-6 bg-linear-to-t px-5 pt-10 pb-4 text-sm leading-snug sm:flex",
+            lightGround
+              ? "from-white/80 to-[rgb(255_255_255/0)] text-neutral-900"
+              : "from-black/25 to-transparent text-white"
+          )}
+        >
           <div className="flex min-w-0 flex-col">
             <span className="truncate">{name}</span>
             {metadata.role && (
-              <span className="truncate text-white/70">{metadata.role}</span>
+              <span
+                className={cn(
+                  "truncate",
+                  lightGround ? "text-neutral-500" : "text-white/70"
+                )}
+              >
+                {metadata.role}
+              </span>
             )}
           </div>
           <div className="flex max-w-[60%] min-w-0 flex-col text-right">
             {year && <span className="tabular-nums">{year}</span>}
             {metadata.tagline && (
-              <span className="truncate text-white/70">{metadata.tagline}</span>
+              <span
+                className={cn(
+                  "truncate",
+                  lightGround ? "text-neutral-500" : "text-white/70"
+                )}
+              >
+                {metadata.tagline}
+              </span>
             )}
           </div>
         </div>

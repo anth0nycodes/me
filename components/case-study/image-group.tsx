@@ -6,6 +6,12 @@ import { cn } from "@/lib/utils";
  * the column, so the space around narrow images reads as part of the figure rather than as a gap
  * in the page. `className` lays out what's inside, e.g. a grid for a side-by-side pair.
  */
-export function ImageGroup({ className, children }: { className?: string; children: ReactNode }) {
+export function ImageGroup({
+  className,
+  children,
+}: {
+  className?: string;
+  children: ReactNode;
+}) {
   return <div className={cn("image-group", className)}>{children}</div>;
 }

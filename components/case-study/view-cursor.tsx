@@ -2,13 +2,13 @@
 
 import { useState, type PointerEvent } from "react";
 import { createPortal } from "react-dom";
+import { Eye } from "lucide-react";
 import {
   AnimatePresence,
   motion,
   useReducedMotion,
   useSpring,
 } from "motion/react";
-import { Eye } from "lucide-react";
 import { useIsMounted } from "@/hooks/use-is-mounted";
 
 // how loosely the pill trails the pointer: a slight lag and a short glide to a stop, with enough

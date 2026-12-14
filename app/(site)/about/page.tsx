@@ -3,7 +3,6 @@ import { Age } from "@/components/about/age";
 import { ExperienceList } from "@/components/about/experience-list";
 import { FoodCarousel } from "@/components/about/food-carousel";
 import { Stamp } from "@/components/about/stamp";
-import { PageTransition } from "@/components/page-transition";
 import { TextLink } from "@/components/ui/text-link";
 import { DATA } from "@/data/me";
 
@@ -14,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function AboutPage() {
   return (
-    <PageTransition>
+    <>
       {/* the top padding matches the sidebar's, so the page label lines up with the name beside it */}
       <div className="flex flex-col gap-20 pt-10 lg:pt-40">
         <section
@@ -113,6 +112,6 @@ export default function AboutPage() {
           />
         </section>
       </div>
-    </PageTransition>
+    </>
   );
 }
