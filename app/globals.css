@@ -523,19 +523,19 @@ html {
   scrollbar-gutter: stable;
 }
 
-/* the sheet's soft top and bottom edges (components/page-frame.tsx): the page color, at most 85%
+/* the sheet's soft top and bottom edges (components/page-frame.tsx): the page color, at most 70%
    strong, thinning out along an ease-out curve rather than a straight line, so there's no visible
    line where the fade ends. Points from the edge (set --fade-to: bottom or top) toward the content */
 @utility edge-fade {
   background-image: linear-gradient(
     to var(--fade-to, bottom),
-    color-mix(in oklab, var(--background) 85%, transparent) 0%,
-    color-mix(in oklab, var(--background) 66%, transparent) 18%,
-    color-mix(in oklab, var(--background) 48%, transparent) 33%,
-    color-mix(in oklab, var(--background) 32%, transparent) 46%,
-    color-mix(in oklab, var(--background) 19%, transparent) 58%,
-    color-mix(in oklab, var(--background) 10%, transparent) 69%,
-    color-mix(in oklab, var(--background) 4%, transparent) 80%,
+    color-mix(in oklab, var(--background) 70%, transparent) 0%,
+    color-mix(in oklab, var(--background) 55%, transparent) 15%,
+    color-mix(in oklab, var(--background) 41%, transparent) 29%,
+    color-mix(in oklab, var(--background) 28%, transparent) 42%,
+    color-mix(in oklab, var(--background) 17%, transparent) 55%,
+    color-mix(in oklab, var(--background) 9%, transparent) 67%,
+    color-mix(in oklab, var(--background) 4%, transparent) 79%,
     color-mix(in oklab, var(--background) 1%, transparent) 90%,
     transparent 100%
   );

@@ -8,10 +8,10 @@ export function PageFrame() {
   return (
     <div aria-hidden="true" className="pointer-events-none hidden lg:block">
       <div className="fixed inset-x-0 top-0 z-30">
-        <div className="edge-fade mx-auto h-20 max-w-(--sheet-max) [--fade-to:bottom]" />
+        <div className="edge-fade mx-auto h-28 max-w-(--sheet-max) [--fade-to:bottom]" />
       </div>
       <div className="fixed inset-x-0 bottom-0 z-30">
-        <div className="edge-fade mx-auto h-20 max-w-(--sheet-max) [--fade-to:top]" />
+        <div className="edge-fade mx-auto h-28 max-w-(--sheet-max) [--fade-to:top]" />
       </div>
     </div>
   );
