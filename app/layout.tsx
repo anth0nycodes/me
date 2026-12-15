@@ -3,6 +3,7 @@ import { Fraunces, Geist, Geist_Mono } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import { ReactNode } from "react";
+import { PixelCursor } from "@/components/pixel-cursor";
 import { RouteTransitions } from "@/components/route-transitions";
 import { SmoothScroll } from "@/components/smooth-scroll";
 import { ThemeProvider } from "@/components/theme-provider";
@@ -110,6 +111,7 @@ export default function RootLayout({
             </TooltipProvider>
             <SmoothScroll />
             <RouteTransitions />
+            <PixelCursor />
             <Analytics />
           </ThemeProvider>
         </AudioProvider>

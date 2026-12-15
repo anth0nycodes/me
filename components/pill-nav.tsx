@@ -14,7 +14,6 @@ import { AudioToggle } from "@/components/audio-toggle";
 import { SOCIAL_LINKS } from "@/components/home/links-section";
 import { MeEmoticon } from "@/components/me-emoticon";
 import { ThemeToggler } from "@/components/theme-toggler";
-import { HoverNudge, NUDGE_LINK } from "@/components/ui/hover-nudge";
 import { useAudioEnabled } from "@/context/use-audio-enabled";
 import { useHaptics } from "@/hooks/use-haptics";
 import { NAV_LINKS } from "@/lib/nav-links";
@@ -214,15 +213,13 @@ export function PillNav() {
                         rel="noopener noreferrer"
                         onMouseEnter={() => playHoverSFX()}
                         onClick={() => trigger("light")}
-                        className={cn(NUDGE_LINK, "flex min-w-0 py-1")}
+                        className="hover:text-muted-foreground focus-visible:text-muted-foreground flex min-w-0 items-center gap-2 py-1 transition-colors duration-200"
                       >
-                        <HoverNudge className="flex min-w-0 items-center gap-2">
-                          <Icon
-                            aria-hidden="true"
-                            className="size-3.5 shrink-0"
-                          />
-                          <span className="truncate">{label}</span>
-                        </HoverNudge>
+                        <Icon
+                          aria-hidden="true"
+                          className="size-3.5 shrink-0"
+                        />
+                        <span className="truncate">{label}</span>
                       </a>
                     </li>
                   ))}

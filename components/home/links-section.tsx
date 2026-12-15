@@ -7,7 +7,6 @@ import { XIcon } from "@/components/home/svgs";
 import { useAudioEnabled } from "@/context/use-audio-enabled";
 import { DATA } from "@/data/me";
 import { useHaptics } from "@/hooks/use-haptics";
-import { HoverNudge, NUDGE_LINK } from "@/components/ui/hover-nudge";
 import { cn } from "@/lib/utils";
 
 export interface SocialLink {
@@ -56,12 +55,10 @@ export function LinksSection({ className }: { className?: string }) {
               rel="noopener noreferrer"
               onMouseEnter={() => playHoverSFX()}
               onClick={() => trigger("light")}
-              className={cn(NUDGE_LINK, "flex min-w-0 py-1")}
+              className="hover:text-muted-foreground focus-visible:text-muted-foreground flex min-w-0 items-center gap-2 py-1 transition-colors duration-200"
             >
-              <HoverNudge className="flex min-w-0 items-center gap-2">
-                <Icon aria-hidden="true" className="size-3.5 shrink-0" />
-                <span className="truncate">{label}</span>
-              </HoverNudge>
+              <Icon aria-hidden="true" className="size-3.5 shrink-0" />
+              <span className="truncate">{label}</span>
             </a>
           </li>
         ))}
