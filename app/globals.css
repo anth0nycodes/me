@@ -383,6 +383,26 @@ html[data-theme-transition]::view-transition-new(root) {
   }
 }
 
+/* the pixel cursor (components/pixel-cursor.tsx) stands in for the native one while it's up. It
+   keeps its own view-transition snapshot, unanimated, so page changes don't zoom it with the page */
+html.pixel-cursor,
+html.pixel-cursor * {
+  cursor: none !important;
+}
+
+::view-transition-group(pixel-cursor) {
+  z-index: 100;
+  animation: none;
+}
+
+::view-transition-old(pixel-cursor) {
+  display: none;
+}
+
+::view-transition-new(pixel-cursor) {
+  animation: none;
+}
+
 /* the two hold frames of components/me-emoticon.tsx: each shows for exactly one beat and snaps to
    the other with nothing in between, like a 2-frame gif. Under reduced motion the first one holds */
 .me-frame {

@@ -23,7 +23,7 @@ export default function AboutPage() {
         >
           <h1
             id="about-heading"
-            className="text-muted-foreground enter text-xs [--enter-index:1]"
+            className="text-muted-foreground enter w-max text-xs [--enter-index:1]"
           >
             About
           </h1>

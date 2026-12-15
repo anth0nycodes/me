@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useSound } from "use-sound";
 import { CASE_STUDY_LIVE_ART } from "@/components/case-study/live-art";
 import { ScrollReveal } from "@/components/case-study/scroll-reveal";
-import { useViewCursor } from "@/components/case-study/view-cursor";
 import { useAudioEnabled } from "@/context/use-audio-enabled";
 import type { BasePost } from "@/data/mdx";
 import { useHaptics } from "@/hooks/use-haptics";
@@ -66,7 +65,6 @@ function CaseStudyCard({
 }) {
   const { slug, metadata } = post;
   const { hero } = metadata;
-  const viewCursor = useViewCursor();
   // the card is 4:3 on phones and 16:9 from sm up. Live art fits itself to the taller phone box;
   // the 16:9 cover art covers it, trimmed at the sides on phones; without either, the hero image is
   // fitted whole on its own background
@@ -87,14 +85,10 @@ function CaseStudyCard({
       className="group flex flex-col gap-3 outline-none focus-visible:ring-2 focus-visible:ring-(--focus-ring) focus-visible:ring-offset-4 focus-visible:ring-offset-(--background)"
     >
       <h2 className="sr-only">{metadata.title}</h2>
-      {viewCursor.pill}
-      {/* over the art, a "View case study" pill takes the mouse cursor's place */}
+      {/* over the art, "View case study" wipes in beside the pixel cursor (components/pixel-cursor.tsx) */}
       <div
-        {...viewCursor.handlers}
-        className={cn(
-          "ring-border relative aspect-[4/3] overflow-hidden ring-1 sm:aspect-video",
-          viewCursor.active && "cursor-none"
-        )}
+        data-cursor-label="View case study"
+        className="ring-border relative aspect-[4/3] overflow-hidden ring-1 sm:aspect-video"
         style={{ background: hero?.background }}
       >
         {LiveArt ? (

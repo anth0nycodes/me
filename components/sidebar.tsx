@@ -8,7 +8,6 @@ import { AudioToggle } from "@/components/audio-toggle";
 import { LinksSection } from "@/components/home/links-section";
 import { MeEmoticon } from "@/components/me-emoticon";
 import { ThemeToggler } from "@/components/theme-toggler";
-import { HoverNudge, NUDGE_LINK } from "@/components/ui/hover-nudge";
 import { useAudioEnabled } from "@/context/use-audio-enabled";
 import { useHaptics } from "@/hooks/use-haptics";
 import { NAV_LINKS } from "@/lib/nav-links";
@@ -74,14 +73,13 @@ export function Sidebar() {
                     onMouseEnter={() => playHoverSFX()}
                     onClick={() => trigger("light")}
                     className={cn(
-                      NUDGE_LINK,
                       "py-1 transition-colors duration-250",
                       current
                         ? "text-foreground"
                         : "text-muted-foreground hover:text-foreground"
                     )}
                   >
-                    <HoverNudge>{label}</HoverNudge>
+                    {label}
                   </Link>
                 </li>
               );

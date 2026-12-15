@@ -10,7 +10,7 @@ export default function WorkPage() {
       {/* the top padding matches the sidebar's, so the page label lines up with the name beside it */}
       <div className="flex flex-col gap-16 pt-10 lg:gap-20 lg:pt-40">
         <header className="flex flex-col gap-4">
-          <p className="text-muted-foreground enter text-xs [--enter-index:1]">
+          <p className="text-muted-foreground enter w-max text-xs [--enter-index:1]">
             Work
           </p>
           <h1 className="enter max-w-[34rem] text-[1.625rem] leading-[1.2] font-medium tracking-[-0.025em] text-balance [--enter-index:2] sm:text-[1.875rem] lg:max-w-[44rem]">
