@@ -434,6 +434,10 @@ export function ImageLightbox({
         close();
       }}
       onKeyDown={handleKeyDown}
+      // the smooth scroll (Lenis) listens for the wheel on the window and scrolls the page itself,
+      // past both the wheel's preventDefault and html's overflow: hidden. This keeps it off the page
+      // underneath while the lightbox is up
+      data-lenis-prevent
       className="fixed inset-0 m-0 size-full max-h-none max-w-none overflow-hidden bg-transparent p-0 outline-none backdrop:bg-transparent"
     >
       <div
