@@ -12,10 +12,11 @@ import {
 import { useSound } from "use-sound";
 import { AudioToggle } from "@/components/audio-toggle";
 import { SOCIAL_LINKS } from "@/components/home/links-section";
+import { MeEmoticon } from "@/components/me-emoticon";
 import { ThemeToggler } from "@/components/theme-toggler";
+import { HoverNudge, NUDGE_LINK } from "@/components/ui/hover-nudge";
 import { useAudioEnabled } from "@/context/use-audio-enabled";
 import { useHaptics } from "@/hooks/use-haptics";
-import { HoverNudge, NUDGE_LINK } from "@/components/ui/hover-nudge";
 import { NAV_LINKS } from "@/lib/nav-links";
 import { cn } from "@/lib/utils";
 
@@ -196,12 +197,7 @@ export function PillNav() {
                           )}
                         >
                           {label}
-                          {current && (
-                            <span
-                              aria-hidden="true"
-                              className="size-1.5 rounded-full bg-blue-500"
-                            />
-                          )}
+                          {current && <MeEmoticon className="size-7" />}
                         </Link>
                       </li>
                     );

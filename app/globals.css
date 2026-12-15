@@ -383,6 +383,31 @@ html[data-theme-transition]::view-transition-new(root) {
   }
 }
 
+/* the two hold frames of components/me-emoticon.tsx: each shows for exactly one beat and snaps to
+   the other with nothing in between, like a 2-frame gif. Under reduced motion the first one holds */
+.me-frame {
+  animation: me-frame 440ms steps(1, end) infinite;
+}
+
+.me-frame-b {
+  animation-delay: -220ms;
+}
+
+@keyframes me-frame {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .me-frame {
+    animation: none;
+  }
+  .me-frame-b {
+    opacity: 0;
+  }
+}
+
 /* inline code in MDX: the typography plugin prints literal backticks around it, so drop those and show a chip instead */
 .prose :not(pre) > code {
   @apply bg-muted border-border rounded-sm border px-1.25 py-0.5 font-mono text-[0.875em] font-normal whitespace-nowrap dark:border-0;

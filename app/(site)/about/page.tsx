@@ -3,6 +3,7 @@ import { Age } from "@/components/about/age";
 import { ExperienceList } from "@/components/about/experience-list";
 import { FoodCarousel } from "@/components/about/food-carousel";
 import { Stamp } from "@/components/about/stamp";
+import { MeEmoticon } from "@/components/me-emoticon";
 import { TextLink } from "@/components/ui/text-link";
 import { DATA } from "@/data/me";
 
@@ -29,7 +30,14 @@ export default function AboutPage() {
           {/* the tagline: the short version, big */}
           <div className="enter flex max-w-[34rem] flex-col gap-4 text-[1.625rem] leading-[1.2] font-medium tracking-[-0.025em] text-balance [--enter-index:2] sm:text-[1.875rem]">
             <p>
-              Hey, I&apos;m {DATA.name.split(" ")[0]}, a{" "}
+              Hey, I&apos;m{" "}
+              {/* the little paper me rides along with my name, so they never wrap apart */}
+              <span className="whitespace-nowrap">
+                {DATA.name.split(" ")[0]}
+                <MeEmoticon className="ml-1.5 inline-block size-[1.25em] -translate-y-[0.06em] align-middle" />
+                ,
+              </span>{" "}
+              a{" "}
               <span className="whitespace-nowrap">
                 <Age />
                 -year-old

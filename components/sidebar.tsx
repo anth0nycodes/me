@@ -6,6 +6,7 @@ import { motion, useReducedMotion } from "motion/react";
 import { useSound } from "use-sound";
 import { AudioToggle } from "@/components/audio-toggle";
 import { LinksSection } from "@/components/home/links-section";
+import { MeEmoticon } from "@/components/me-emoticon";
 import { ThemeToggler } from "@/components/theme-toggler";
 import { HoverNudge, NUDGE_LINK } from "@/components/ui/hover-nudge";
 import { useAudioEnabled } from "@/context/use-audio-enabled";
@@ -44,7 +45,7 @@ export function Sidebar() {
       <div className="flex flex-col items-start">
         <nav aria-label="Main" className="enter">
           <ul className="relative flex flex-col gap-0.5 text-sm">
-            {/* the current page's marker hangs in the gutter left of the column, centered on the
+            {/* the current page's marker (a little paper me) hangs in the gutter left of the column, centered on the
                 first row, and springs down by whole rows to the current link. Moved by its row
                 rather than a shared layout animation, which measures against the page: the column
                 is sticky, so after scrolling the marker would slide in from far down the page */}
@@ -58,8 +59,10 @@ export function Sidebar() {
                     ? { duration: 0 }
                     : { type: "spring", duration: 0.35, bounce: 0.15 }
                 }
-                className="absolute top-3.5 -left-4.5 size-1.5 -translate-y-1/2 rounded-full bg-blue-500"
-              />
+                className="absolute top-3.5 -left-8 size-6 -translate-y-1/2"
+              >
+                <MeEmoticon className="size-full" />
+              </motion.span>
             )}
             {NAV_LINKS.map(({ href, label }, index) => {
               const current = index === currentIndex;
