@@ -112,6 +112,7 @@ export function PixelCursor() {
   const x = useMotionValue(-100);
   const y = useMotionValue(-100);
   const visibleRef = useRef(false);
+  const cursorRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
   // what was under the pointer is gone after a page change, though the pointer hasn't moved:
   // back to the plain pixel until the next move says what's there now
@@ -247,6 +248,35 @@ export function PixelCursor() {
     };
   }, [enabled, x, y]);
 
+  // the cursor lives in the top layer as a manual popover, so it shows above modal dialogs (the
+  // photo lightbox), which no z-index can reach. The top layer stacks in the order things entered
+  // it, so whenever a dialog opens the cursor leaves and re-enters to land back on top of it
+  useEffect(() => {
+    const cursor = cursorRef.current;
+    if (!enabled || !cursor?.showPopover) return;
+    const raise = () => {
+      if (cursor.matches(":popover-open")) cursor.hidePopover();
+      cursor.showPopover();
+    };
+    raise();
+    const observer = new MutationObserver((mutations) => {
+      const opened = mutations.some(
+        (mutation) =>
+          mutation.target instanceof HTMLDialogElement && mutation.target.open
+      );
+      if (opened) raise();
+    });
+    observer.observe(document.body, {
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["open"],
+    });
+    return () => {
+      observer.disconnect();
+      if (cursor.matches(":popover-open")) cursor.hidePopover();
+    };
+  }, [enabled]);
+
   if (!enabled) return null;
 
   const shown = reduceMotion ? label : typed;
@@ -256,6 +286,8 @@ export function PixelCursor() {
   return (
     // its own view-transition name keeps it out of the page's zoom (globals.css)
     <motion.div
+      ref={cursorRef}
+      popover="manual"
       aria-hidden="true"
       style={{
         x,
@@ -267,7 +299,8 @@ export function PixelCursor() {
         visibility: placed ? "visible" : "hidden",
         transition: "opacity 200ms ease-out",
       }}
-      className="pointer-events-none fixed top-0 left-0 z-[100] [view-transition-name:pixel-cursor]"
+      // undoes the popover's own box: centered, bordered, padded, filled and clipping
+      className="pointer-events-none fixed inset-auto top-0 left-0 z-[100] overflow-visible border-0 bg-transparent p-0 [view-transition-name:pixel-cursor]"
     >
       {/* a press shrinks the pixel and its label together, toward the pixel */}
       <div

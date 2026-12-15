@@ -386,7 +386,8 @@ html[data-theme-transition]::view-transition-new(root) {
 /* the pixel cursor (components/pixel-cursor.tsx) stands in for the native one while it's up. It
    keeps its own view-transition snapshot, unanimated, so page changes don't zoom it with the page */
 html.pixel-cursor,
-html.pixel-cursor * {
+html.pixel-cursor *,
+html.pixel-cursor ::backdrop {
   cursor: none !important;
 }
 
