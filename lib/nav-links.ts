@@ -8,6 +8,12 @@ export const NAV_LINKS = [
       path === "/" || path.startsWith("/case-studies"),
   },
   {
+    href: "/sandbox",
+    label: "Sandbox",
+    // each artifact has its own path under it
+    isCurrent: (path: string) => path.startsWith("/sandbox"),
+  },
+  {
     href: "/about",
     label: "About",
     isCurrent: (path: string) => path.startsWith("/about"),
