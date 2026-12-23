@@ -85,7 +85,7 @@ function CaseStudyCard({
       className="group flex flex-col gap-3 outline-none focus-visible:ring-2 focus-visible:ring-(--focus-ring) focus-visible:ring-offset-4 focus-visible:ring-offset-(--background)"
     >
       <h2 className="sr-only">{metadata.title}</h2>
-      {/* over the art, "View case study" wipes in beside the pixel cursor (components/pixel-cursor.tsx) */}
+      {/* over the art, the pixel cursor grows into a "View case study" box (components/pixel-cursor.tsx) */}
       <div
         data-cursor-label="View case study"
         className="ring-border relative aspect-[4/3] overflow-hidden ring-1 sm:aspect-video"

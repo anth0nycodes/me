@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { motion, useMotionValue, useReducedMotion } from "motion/react";
 
@@ -28,6 +28,9 @@ const EDITABLE =
 const PIXEL = 14;
 const PIXEL_TARGETING = 8;
 const BAR = { width: 3, height: 20 };
+// the box the pixel grows into around a label: its height, and the space either side of the text
+const BOX_HEIGHT = 32;
+const BOX_PADDING = 12;
 
 // how close to a letter still counts as over the text, so the bar holds across the gaps between
 // words and lines
@@ -35,10 +38,6 @@ const TEXT_SLOP = 6;
 // how long the bar holds after the pointer leaves text, so passing from one word or line to the
 // next doesn't flicker back to the pixel in between
 const TEXT_EXIT_DELAY = 90;
-
-const easeOutCubic = (t: number) => 1 - (1 - t) ** 3;
-// how long a label takes to type out (or delete): longer labels take longer, up to a cap
-const typingDuration = (text: string) => Math.min(40 + 12 * text.length, 160);
 
 /** The text node and offset at a point on the screen, in whichever API the browser has. */
 function caretAt(x: number, y: number) {
@@ -85,9 +84,9 @@ function overText(target: Element, x: number, y: number) {
 /**
  * The site's mouse cursor: a blue square that sits right on the pointer, with no trailing. Over
  * anything clickable it narrows to a smaller square, and over the letters of selectable text it
- * becomes a thin text bar. Over an element marked `data-cursor-label`, that label types itself
- * out beside the pixel, and deletes itself again on the way out. A press shrinks the pixel and its
- * label together.
+ * becomes a thin text bar. Over an element marked `data-cursor-label`, the pixel itself grows into
+ * a blue box with that label in white inside, and shrinks back to a pixel on the way out. A press
+ * shrinks whichever shape it is in.
  *
  * Mouse only: on touch screens and pens this renders nothing and the native cursor stays. The
  * native cursor is only hidden (html.pixel-cursor in globals.css) once the pixel is up and has a
@@ -102,12 +101,11 @@ export function PixelCursor() {
   const [reading, setReading] = useState(false);
   const [pressed, setPressed] = useState(false);
   const [label, setLabel] = useState("");
-  // the label as typed so far
-  const [typed, setTyped] = useState("");
-  const typedRef = useRef(typed);
-  useEffect(() => {
-    typedRef.current = typed;
-  }, [typed]);
+  // the last label shown, kept in place while the box closes over it
+  const [boxLabel, setBoxLabel] = useState("");
+  if (label && label !== boxLabel) setBoxLabel(label);
+  const [labelWidth, setLabelWidth] = useState(0);
+  const labelRef = useRef<HTMLSpanElement>(null);
   const reduceMotion = useReducedMotion();
   const x = useMotionValue(-100);
   const y = useMotionValue(-100);
@@ -132,25 +130,10 @@ export function PixelCursor() {
     return () => fine.removeEventListener("change", update);
   }, []);
 
-  // types the label out, fast at first and easing into its last letters, or deletes whatever was
-  // typed back to nothing once there's no label
-  useEffect(() => {
-    const from = label ? "" : typedRef.current;
-    const text = label || from;
-    // with reduced motion the label is shown whole, as is (below)
-    if (!text || reduceMotion) return;
-    const duration = typingDuration(text);
-    const start = performance.now();
-    let frame = 0;
-    const step = (now: number) => {
-      const progress = easeOutCubic(Math.min(1, (now - start) / duration));
-      const count = Math.round((label ? progress : 1 - progress) * text.length);
-      setTyped(text.slice(0, count));
-      if (now - start < duration) frame = requestAnimationFrame(step);
-    };
-    frame = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(frame);
-  }, [label, reduceMotion]);
+  // the box is sized in pixels, so its width can transition from the pixel's
+  useLayoutEffect(() => {
+    setLabelWidth(labelRef.current?.offsetWidth ?? 0);
+  }, [boxLabel]);
 
   useEffect(() => {
     if (!enabled) return;
@@ -279,9 +262,16 @@ export function PixelCursor() {
 
   if (!enabled) return null;
 
-  const shown = reduceMotion ? label : typed;
   const side = hovering ? PIXEL_TARGETING : PIXEL;
-  const shape = reading ? BAR : { width: side, height: side };
+  const shape = label
+    ? { width: labelWidth + 2 * BOX_PADDING, height: BOX_HEIGHT }
+    : reading
+      ? BAR
+      : { width: side, height: side };
+  // the box opens with a longer settle than the small pixel changes
+  const morph = label
+    ? "260ms cubic-bezier(0.23, 1, 0.32, 1)"
+    : "160ms cubic-bezier(0.23, 1, 0.32, 1)";
 
   return (
     // its own view-transition name keeps it out of the page's zoom (globals.css)
@@ -292,9 +282,6 @@ export function PixelCursor() {
       style={{
         x,
         y,
-        // the pixel's center sits on the pointer, the label running off to its right
-        marginLeft: -shape.width / 2,
-        marginTop: -shape.height / 2,
         opacity: visible ? 1 : 0,
         visibility: placed ? "visible" : "hidden",
         transition: "opacity 200ms ease-out",
@@ -302,35 +289,33 @@ export function PixelCursor() {
       // undoes the popover's own box: centered, bordered, padded, filled and clipping
       className="pointer-events-none fixed inset-auto top-0 left-0 z-[100] overflow-visible border-0 bg-transparent p-0 [view-transition-name:pixel-cursor]"
     >
-      {/* a press shrinks the pixel and its label together, toward the pixel */}
+      {/* centered on the pointer by its own current size, so it stays put while it morphs. Into the
+          text bar is a snap; everything else eases */}
       <div
         style={{
-          // the row is the pixel's height, the taller label overflowing it evenly above and
-          // below, so the label can't push the pixel off the pointer
-          height: shape.height,
-          scale: pressed ? 0.75 : 1,
-          transformOrigin: "left center",
-          transition: reduceMotion ? "none" : "scale 100ms ease-out",
+          ...shape,
+          translate: "-50% -50%",
+          // the box is far bigger than the pixel, so it needs less of a squeeze to read as a press
+          scale: pressed ? (label ? 0.94 : 0.75) : 1,
+          transition: reduceMotion
+            ? "none"
+            : reading && !label
+              ? "scale 100ms ease-out"
+              : `width ${morph}, height ${morph}, scale 100ms ease-out`,
         }}
-        className="flex items-center gap-2.5"
+        className="absolute top-0 left-0 overflow-hidden bg-blue-500"
       >
-        {/* the pixel, the smaller pixel or the text bar. Into the bar is a snap; back out of it,
-            and between the two squares, it eases */}
+        {/* held at the box's center at full size, so the growing box uncovers it */}
         <span
+          ref={labelRef}
           style={{
-            ...shape,
-            transition:
-              reading || reduceMotion
-                ? "none"
-                : "width 120ms ease-out, height 120ms ease-out",
+            opacity: label ? 1 : 0,
+            transition: reduceMotion ? "none" : "opacity 120ms ease-out",
           }}
-          className="shrink-0 bg-blue-500"
-        />
-        {shown && (
-          <span className="text-[15px] leading-none whitespace-nowrap text-blue-500">
-            {shown}
-          </span>
-        )}
+          className="absolute top-1/2 left-1/2 -translate-1/2 text-sm leading-none font-medium whitespace-nowrap text-white"
+        >
+          {boxLabel}
+        </span>
       </div>
     </motion.div>
   );
