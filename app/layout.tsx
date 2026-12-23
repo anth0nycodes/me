@@ -30,10 +30,8 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL(DATA.url),
-  title: {
-    default: DATA.name,
-    template: `%s | ${DATA.name}`,
-  },
+  // the home page's title. Every other page sets its own, shown as it is
+  title: DATA.name,
   description: DATA.description,
 
   keywords: [
