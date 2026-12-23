@@ -176,6 +176,8 @@ export function PixelCursor() {
       y.set(Math.round(event.clientY));
       setPlaced(true);
       show(true);
+      // letting go isn't always heard: not after dragging a link, nor outside the window
+      if (!event.buttons) setPressed(false);
       const target = event.target instanceof Element ? event.target : null;
       if (!target) return;
       const clickable = Boolean(target.closest(INTERACTIVE));
